@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" data-vue="accueil" data-papier="bleu">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1SCwFWgaaiGSvVnKZqtcCLwEv+w0UkEybESpPtMbAes=' 'sha256-9Ln02mtULKMpXnIZN7vzqAxnoBAkscx6uzii0NL59+0=' https://www.googletagmanager.com/gtm.js; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://script.google.com/macros/s/AKfycbxghborLZ1xMg4yi-9z01eYssKWdhxi3K5akbW0mv7-KCC0lTRfOSfDCTCr-KPOEaNY-Q/exec https://script.googleusercontent.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://hazemradhouani.github.io/guide-architecte-tunisie/">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="manifest" href="guide.webmanifest">
+<script>
+if (self !== top) { stop(); document.documentElement.innerHTML = '<body><p style="font:500 17px/1.5 system-ui,sans-serif;padding:16px"><a href="https://hazemradhouani.github.io/guide-architecte-tunisie/" target="_blank" rel="noopener">Ouvrir le guide de l\'architecte en Tunisie</a></p></body>'; }
+</script>
+<title>Guide de l’architecte en Tunisie</title>
+<meta name="claude:search" content="Guide de chantier pour jeunes architectes en Tunisie, de la mission à la garantie décennale. On suit les 18 étapes sur une coupe de maison qui se construit, on ouvre des fiches dessinées et on vise les points d’arrêt. Une cote touchée montre sa source. Créé par Hazem Radhouani. Aide-mémoire de chantier, carnet de contrôle, manuel de conduite de travaux.">
+<link rel="artifact-thumbnail" href="vignette.png">
+<link rel="artifact-thumbnail" href="vignette-sombre.png" media="(prefers-color-scheme: dark)">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Les 18 étapes d’un chantier en Tunisie, dessinées : des fiches à construire du doigt, des points d’arrêt à viser, une source derrière chaque cote. Créé par Hazem Radhouani.">
+<meta name="author" content="Hazem Radhouani">
+<meta name="theme-color" content="#edf1f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1f32" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hazemradhouani.github.io/guide-architecte-tunisie/">
+<meta property="og:locale" content="fr_TN">
+<meta property="og:title" content="Guide de l’architecte en Tunisie">
+<meta property="og:description" content="Du contrat de mission à la décennale : une coupe de maison qui se construit, des fiches dessinées, des points d’arrêt à viser.">
+<meta property="og:image" content="https://hazemradhouani.github.io/guide-architecte-tunisie/vignette.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Coupe d’une maison à un étage, des fondations à la terrasse">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="format-detection" content="telephone=no">
+<link rel="preload" href="polices/Archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/PlexSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script>
+// « Site pour ordinateur » sur un téléphone : le navigateur ignore la balise viewport, met la page en 980 px puis la réduit, et tout devient minuscule.
+// Le guide reprend la largeur vraie du téléphone et s'agrandit d'autant. Une réduction choisie sur un PC n'est jamais touchée.
+(() => {
+  const h = document.documentElement, v = self.visualViewport, regles = []; let cle = "", papier = false;
+  const lister = l => { for (const r of l) { if (/(width|height):/.test(r.media?.mediaText)) regles.push([r.media, r.media.mediaText]); if (r.cssRules) lister(r.cssRules); } };
+  try { for (const f of document.styleSheets) lister(f.cssRules); } catch (e) { /* feuille absente */ }
+  const caler = e => {
+    papier = e?.type === "beforeprint" || papier && e?.type !== "afterprint";
+    const page = Math.max(h.clientWidth, h.getBoundingClientRect().width), vue = v ? v.width * v.scale : page, couche = matchMedia("(orientation:landscape)").matches, { width: a, height: b } = screen;
+    const vraie = vue < page * .95 ? vue : navigator.maxTouchPoints && Math.min(a, b) < 600 ? (couche ? Math.max : Math.min)(a, b) : page, z = !papier && vraie < page * .95 ? page / vraie : 1, n = z.toFixed(2) + couche + document.readyState;
+    if (n === cle || z === 1 && !h.style.zoom) return; cle = n;
+    const L = page / z, H = innerHeight / z, vrai = q => q.split(",").some(o => (o.match(/\([^)]+\)/g) || [o]).every(c => { const m = c.match(/(min|max)-(width|height): ?([\d.]+)px/); if (!m) return matchMedia(c).matches; const x = m[2] === "width" ? L : H; return m[1] === "min" ? x >= m[3] : x <= m[3]; }));
+    h.style.zoom = z > 1 ? z : ""; for (const [k, x] of [["--L", L], ["--H", H]]) z > 1 ? h.style.setProperty(k, x + "px") : h.style.removeProperty(k);
+    for (const [m, q] of regles) m.mediaText = z > 1 ? vrai(q) ? "all" : "not all" : q;
+  };
+  caler(); for (const e of ["DOMContentLoaded", "load", "resize", "beforeprint", "afterprint"]) addEventListener(e, caler); /* le papier a sa propre largeur : il n'est jamais agrandi */ v?.addEventListener("resize", caler);
+})();
+// Réglages appliqués avant le premier dessin : pas d'éclair au chargement
+// La présentation s'affiche à l'adresse nue, toujours sur papier bleu ; toute autre adresse mène droit à sa page, sur le papier choisi
+{ const h = document.documentElement; let r = {}; try { r = JSON.parse(localStorage.getItem("guide-v4-reglages") || "{}") || {}; } catch (e) { /* rien de lisible */ }
+  if (location.hash && !/^#accueil$/i.test(location.hash)) { h.dataset.vue = "charge"; if (/^(calque|bleu)$/.test(r.papier)) h.dataset.papier = r.papier; else delete h.dataset.papier; }
+  if (r.calme) h.dataset.calme = ""; if (r.soleil) h.dataset.soleil = ""; if (r.taille && r.taille !== "100") h.dataset.taille = r.taille;
+  // La barre du téléphone prend la couleur du papier affiché, dès la première image
+  const barre = [...document.querySelectorAll('meta[name="theme-color"]')], [clair, sombre] = barre.map(m => m.content);
+  self.teinterBarre = () => { const c = "soleil" in h.dataset ? "#fcfdff" : { calque: clair, bleu: sombre }[h.dataset.papier]; [clair, sombre].forEach((x, i) => { barre[i].content = c || x; }); }; teinterBarre(); }
+</script>
+</head>
+<body>
+<a class="saut" href="#vue">Aller au contenu</a>
+<header class="haut" id="haut">
+  <a class="icone" id="retour" href="#parcours" hidden aria-label="Retour">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="M15 5.5 8.5 12l6.5 6.5"/></svg>
+  </a>
+  <p class="enseigne"><span class="marque"><span>Guide</span><span> de l’architecte</span></span></p>
+  <a class="btn primaire entrer" id="entrer" href="#parcours" inert>Ouvrir le guide</a>
+  <button class="contexte" id="contexte" type="button" aria-haspopup="dialog" aria-expanded="false">
+    <span class="marque" id="marque">Guide de l’architecte</span><span class="vh">, liste des étapes</span>
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m5.5 9 6.5 6.5L18.5 9"/></svg>
+  </button>
+  <button class="icone" id="ouvrir-recherche" type="button" aria-label="Rechercher" aria-keyshortcuts="/ Control+K" aria-controls="champ-recherche" aria-expanded="false">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.75"/><path d="m15.5 15.5 6 6"/></svg>
+  </button>
+  <button class="icone" id="ouvrir-menu" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="M3 6.5h18M3 12.5h18M3 18.5h18"/></svg>
+  </button>
+  <div class="recherche" id="recherche" role="search" inert>
+    <label class="vh" for="champ-recherche">Rechercher une fiche, une règle ou une valeur</label>
+    <input id="champ-recherche" type="search" enterkeyhint="search" autocomplete="off" placeholder="Un mot, une valeur" spellcheck="false">
+    <button class="icone" id="fermer-recherche" type="button" aria-label="Fermer la recherche">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/></svg>
+    </button>
+  </div>
+</header>
+<div class="resultats" id="resultats"></div>
+
+<main id="vue" tabindex="-1">
+  <article class="presentation" id="presentation">
+    <section class="ouverture feuille" aria-labelledby="titre-guide">
+      <div class="bande">
+        <div class="ouverture-texte">
+          <h1 id="titre-guide">Le chantier, dessiné étape par étape.</h1>
+          <p class="chapeau">Un guide pour les architectes en Tunisie, du contrat de mission à la garantie décennale.</p>
+          <div class="ouverture-actions"><a class="btn primaire aimant" id="ouvrir" href="#parcours">Ouvrir le guide<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a><button class="lien" id="second" type="button">Comment s’en servir</button></div>
+        </div>
+      </div>
+      <div class="site"><div id="terrain" aria-hidden="true"></div><div id="maison" role="img" aria-label="Une maison à un étage, vue en coupe, se construit des fondations à la terrasse"></div></div>
+    </section>
+    <div class="titre-bloc"><div class="bande">
+      <p class="auteur">Créé par Hazem Radhouani</p>
+      <ul><li><strong>18</strong> étapes</li><li><strong>119</strong> fiches</li><li><strong>299</strong> points d’arrêt</li></ul>
+    </div></div>
+
+    <section class="bande partie" id="essai" aria-labelledby="titre-gestes">
+      <div class="partie-tete"><h2 id="titre-gestes">Trois gestes suffisent</h2><p>Essayez-les ici, sur la semelle d’un poteau.</p></div>
+      <div class="essai-grille">
+        <div class="geste" data-geste="1"><span class="rang"><span class="n">1</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><h3>Glissez pour construire</h3><p>Le dessin avance dans l’ordre du chantier.</p></div>
+        <figure class="planche feuillet" id="essai-planche"><div class="zone-dessin feuille"></div><div class="lecteur"></div></figure>
+        <div class="geste" data-geste="2"><span class="rang"><span class="n">2</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><h3>Touchez pour vérifier</h3><p>Touchez la cote du béton de propreté&nbsp;: sa source s’ouvre.</p></div>
+        <div class="geste" data-geste="3"><span class="rang"><span class="n">3</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><h3>Maintenez pour viser</h3><p>Un point d’arrêt se vise avant de couvrir l’ouvrage.</p><ol class="arrets" id="essai-arret"></ol><p class="petit">Ici, c’est un essai&nbsp;: rien n’est enregistré.</p></div>
+        <p class="essai-fini" id="essai-fini" hidden>Vous savez vous en servir. <a class="vers-fiche" href="#e06-semelles">Voir la fiche entière<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a></p>
+      </div>
+    </section>
+
+    <section class="bande partie" aria-labelledby="titre-espaces">
+      <div class="partie-tete"><h2 id="titre-espaces">Cinq espaces, une question chacun</h2></div>
+      <ul class="espaces">
+        <li><a href="#parcours"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="M12 1.5v3M12 11v2M12 19.5v3"/><circle cx="12" cy="7.75" r="3.25"/><circle cx="12" cy="16.25" r="3.25"/></svg><span><strong>Parcours</strong><span class="question">Que faire maintenant&#8239;?</span></span></a></li>
+        <li><a href="#atlas"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="M1.5 20.5h21M6 20.5V8M18 20.5V8M3.5 8h17M6 14.25h12M12 8V4.5"/></svg><span><strong>Atlas</strong><span class="question">Comment c’est construit&#8239;?</span></span></a></li>
+        <li><a href="#materiaux"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="M1.5 6.5h21v11h-21z"/><path d="M5 10h3.5v4H5zM10.25 10h3.5v4h-3.5zM15.5 10H19v4h-3.5z"/></svg><span><strong>Matériaux</strong><span class="question">Lequel prendre, lequel refuser&#8239;?</span></span></a></li>
+        <li><a href="#controles"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="M3 4.5h18v15H3zM3 15.5h18"/><path d="m8.5 9.5 2.5 2.5 4.5-4.5"/></svg><span><strong>Contrôles</strong><span class="question">Que vérifier avant de couvrir&#8239;?</span></span></a></li>
+        <li><a href="#outils"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="M1.5 7.5h21v9h-21zM5 7.5v3.5M8.5 7.5v5.5M12 7.5v3.5M15.5 7.5v5.5M19 7.5v3.5"/></svg><span><strong>Outils</strong><span class="question">Quelle quantité, quelle pente&#8239;?</span></span></a></li>
+      </ul>
+      <div class="aussi"><p>Un mot en tête&#8239;? La loupe cherche dans tout le guide.</p><a class="vers-fiche" href="#lexique">Les mots du chantier, en darija<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a></div>
+    </section>
+
+    <section class="bande partie deux" aria-labelledby="titre-limites">
+      <div class="partie-tete"><h2 id="titre-limites">Avant de s’en servir</h2></div>
+      <ul class="limites">
+        <li>La loi, votre CCTP et les plans du BET priment toujours.</li>
+        <li>Une valeur suivie de «&#8239;?&#8239;» n’est pas vérifiée.</li>
+        <li>Aucun ingénieur structure n’a encore relu ce guide.</li>
+        <li>Pas de compte&nbsp;: vos coches restent sur votre appareil. Après une première visite, le guide s’ouvre aussi sans réseau.</li>
+      </ul>
+    </section>
+  </article>
+  <div class="squelette" aria-hidden="true"><div class="os ligne" style="width:60%"></div><div class="os" style="aspect-ratio:6/5"></div><div class="os ligne"></div><div class="os ligne" style="width:80%"></div></div>
+  <noscript><p class="bande">Les dessins et les fiches ont besoin de JavaScript.</p></noscript>
+</main>
+<footer class="pied" id="pied"><p class="pied-ligne"><span class="pied-titre">Présentation, Guide de l’architecte en Tunisie</span> <span class="pied-auteur">Créé par Hazem Radhouani</span> <span class="pied-date">Édition du <span>24 déc. 2026</span></span></p></footer>
+
+<nav class="bas" aria-label="Espaces du guide">
+  <div class="onglets" id="onglets">
+    <span class="pilule" id="pilule" aria-hidden="true"></span>
+    <a href="#parcours" data-espace="parcours"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="M12 1.5v3M12 11v2M12 19.5v3"/><circle cx="12" cy="7.75" r="3.25"/><circle cx="12" cy="16.25" r="3.25"/></svg>Parcours</a>
+    <a href="#atlas" data-espace="atlas"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="M1.5 20.5h21M6 20.5V8M18 20.5V8M3.5 8h17M6 14.25h12M12 8V4.5"/></svg>Atlas</a>
+    <a href="#materiaux" data-espace="materiaux"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="M1.5 6.5h21v11h-21z"/><path d="M5 10h3.5v4H5zM10.25 10h3.5v4h-3.5zM15.5 10H19v4h-3.5z"/></svg>Matériaux</a>
+    <a href="#controles" data-espace="controles"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="M3 4.5h18v15H3zM3 15.5h18"/><path d="m8.5 9.5 2.5 2.5 4.5-4.5"/></svg>Contrôles</a>
+    <a href="#outils" data-espace="outils"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="M1.5 7.5h21v9h-21zM5 7.5v3.5M8.5 7.5v5.5M12 7.5v3.5M15.5 7.5v5.5M19 7.5v3.5"/></svg>Outils</a>
+  </div>
+</nav>
+
+<div id="couche"></div>
+<div class="vh" id="annonce" role="status" aria-live="polite"></div>
+<script src="rendu.js"></script>
+<script src="feuille.js"></script>
+<script src="tri.js"></script>
+<script src="mouvement.js"></script>
+<script src="planche.js"></script>
+<script src="calculs.js"></script>
+<script src="recherche.js"></script>
+<script src="mesure.js"></script>
+<script src="app.js"></script>
+<script src="hors-ligne.js"></script>
+</body>
+</html>

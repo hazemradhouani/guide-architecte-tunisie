@@ -1,0 +1,25 @@
+{
+ "name": "Guide de l'architecte en Tunisie",
+ "short_name": "Guide chantier",
+ "lang": "fr",
+ "description": "Les 18 étapes d'un chantier en Tunisie, dessinées.",
+ "start_url": "./#parcours",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#edf1f6",
+ "theme_color": "#edf1f6",
+ "icons": [
+  {
+   "src": "icones/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icones/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
