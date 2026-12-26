@@ -6,11 +6,15 @@
 const M = window.Mouvement, borner = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------- Avancement : une valeur continue, 2,4 = l'étape 3 construite à 40 % ---------- */
+/* Le plus long trait d'un tracé fait de « m x y dx dy… » : le tiret doit le couvrir, sinon il finirait d'un coup */
+const plusLong = d => { let long = 0; for (const s of d.split("m")) { const n = s.match(/-?[\d.]+/g) || []; let l = 0; for (let i = 2; i + 1 < n.length; i += 2) l += Math.hypot(n[i], n[i + 1]); long = Math.max(long, l); } return long; };
 function monter(svg) {
-  const pas = new Map(); for (const f of svg.querySelectorAll("[data-p]")) { const n = +f.dataset.p; pas.has(n) || pas.set(n, { l: [], t: 1 }); pas.get(n).l.push(f); }
+  // data-p : l'étape où l'élément arrive ; data-q : la dernière où on le voit, il s'en va pendant la suivante
+  const pas = new Map(); for (const f of svg.querySelectorAll("[data-p],[data-q]")) { const c = [f.dataset.p || 1, f.dataset.q || 0].join(); pas.has(c) || pas.set(c, { l: [], t: 1, p: +(f.dataset.p || 1), q: +(f.dataset.q || Infinity) }); pas.get(c).l.push(f); }
   return v => {
-    for (const [n, p] of pas) {
-      const t = borner(v - (n - 1), 0, 1); if (t === p.t) continue; const c = t > 0 && t < 1; p.t = t;
+    for (const p of pas.values()) {
+      const t = Math.min(p.p > 1 ? borner(v - (p.p - 1), 0, 1) : 1, 1 - borner(v - p.q, 0, 1)); if (t === p.t) continue; const c = t > 0 && t < 1; p.t = t;
+      if (c && !p.lu) { p.lu = true; for (const f of p.l) if (f.matches("path.l")) f.style.setProperty("--long", (plusLong(f.getAttribute("d")) * 1.01).toFixed(1)); } // lu une fois, quand il bouge pour la première fois
       for (const f of p.l) { f.classList.toggle("attend", t === 0); f.classList.toggle("cours", c); if (c) f.style.setProperty("--t", t.toFixed(3)); else f.style.removeProperty("--t"); }
     }
   };
@@ -70,18 +74,18 @@ function reglette(el, { N, titre, quoi, ico, esc, depart = N, poser, surPas }) {
 
 /* ---------- La planche en grand ---------- */
 const ZMAX = 5;
-/* sp : dessin ; tracer(k) rend le SVG ; valeur : avancement ; depuis : l'élément d'où elle grandit ; surFermer : rendu à l'appelant */
-function grande({ couche, sp, tracer, valeur, depuis, titre, num, esc, ico, reperes, surFermer }) {
+/* sp : dessin ; tracer(k) rend le SVG, ou cadrer(l, h) rend la vue et son tracé pour cette place ; toucher(e, svg) : la pièce sous le doigt ; valeur : avancement ; depuis : l'élément d'où elle grandit ; surFermer : rendu à l'appelant */
+function grande({ couche, sp, tracer, valeur, depuis, titre, num, esc, ico, reperes, surFermer, cadrer, toucher, aide }) {
   const el = document.createElement("div"); el.className = "grande-planche"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Planche en grand"); el.tabIndex = -1;
   el.innerHTML = `<div class="gp-fond"></div><div class="gp-scene"><div class="cadre"><div class="gp-papier"></div></div></div>
     <div class="gp-haut"><div class="gp-titre">${num ? `<span class="num val">${num}</span>` : ""}<strong>${esc(titre)}</strong></div><button class="icone" type="button" data-fermer aria-label="Fermer la planche">${ico("fermer")}</button></div>
-    <div class="gp-bas"><p class="gp-repere" aria-live="polite">${reperes.length ? "Touchez un repère pour lire son nom." : "Écartez deux doigts pour agrandir."}</p>
+    <div class="gp-bas"><p class="gp-repere" aria-live="polite">${aide ||= reperes.length ? "Touchez un repère pour lire son nom." : "Écartez deux doigts pour agrandir."}</p>
       <div class="gp-zoom" role="group" aria-label="Taille du dessin"><button class="icone" type="button" data-zoom="moins" aria-label="Réduire">${ico("moins")}</button><button class="icone" type="button" data-zoom="tout" aria-label="Voir tout le dessin">${ico("tout")}</button><button class="icone" type="button" data-zoom="plus" aria-label="Agrandir encore">${ico("plus")}</button></div></div>`;
   couche.append(el);
-  const cadre = el.querySelector(".cadre"), papier = el.querySelector(".gp-papier"), scene = el.querySelector(".gp-scene"), fond = el.querySelector(".gp-fond"), nom = el.querySelector(".gp-repere"), [vx, , vw, vh] = sp.view;
+  const cadre = el.querySelector(".cadre"), papier = el.querySelector(".gp-papier"), scene = el.querySelector(".gp-scene"), fond = el.querySelector(".gp-fond"), nom = el.querySelector(".gp-repere"); let [vx, vy, vw, vh] = sp?.view || [];
   const source = depuis?.querySelector("svg"); if (source) source.style.visibility = "hidden"; // le dessin est ici, il n'est plus sur la page
   let W, H, L0, H0, x = 0, y = 0, z = 1, cuit = 0, cuitA = 0, anim = null, actif = null, ferme = false; // L0 × H0 : dessin entier à l'écran ; cuit : échelle du dessin monté
-  const mesurer = () => { W = scene.clientWidth; H = scene.clientHeight; const marge = W < 700 ? 0 : 24; L0 = Math.min(W - 2 * marge, (H - 2 * marge) * vw / vh); H0 = L0 * vh / vw; };
+  const mesurer = () => { W = scene.clientWidth; H = scene.clientHeight; const marge = W < 700 ? 0 : 24; if (cadrer) { let v; ({ view: v, tracer } = cadrer(W - 2 * marge, H - 2 * marge)); [vx, vy, vw, vh] = v; } L0 = Math.min(W - 2 * marge, (H - 2 * marge) * vw / vh); H0 = L0 * vh / vw; };
   const placer = () => { cadre.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${(z / cuit).toFixed(5)})`; };
   /* Refaire le dessin pour l'échelle e. Il se fond sur l'ancien pendant le mouvement : les textes gardent leur taille sans saut visible */
   const cuire = (doux, e = z) => {
@@ -92,7 +96,7 @@ function grande({ couche, sp, tracer, valeur, depuis, titre, num, esc, ico, repe
     neuf.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d, easing: "ease-out" });
     for (const v of vieux) v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d, delay: d * .6, easing: "linear", fill: "both" }).finished.then(() => jeter(v), () => jeter(v));
   };
-  const marquer = () => { for (const g of cadre.querySelectorAll(".appel")) g.classList.toggle("on", +g.dataset.n === actif); };
+  const marquer = () => { if (toucher) { const s = cadre.querySelector(".gp-dessin:last-child svg"); s?.classList.toggle("choisi", !!actif); for (const x of s?.querySelectorAll(".r[data-o],.nom") || []) x.classList.toggle("on", !!actif && (x.dataset.o || x.dataset.piece) === actif); return; } for (const g of cadre.querySelectorAll(".appel")) g.classList.toggle("on", +g.dataset.n === actif); };
   /* Pendant un pincement, refaire dès que les textes s'écartent trop de leur taille, sans jamais bloquer le doigt */
   const suivreEchelle = () => { const q = z / cuit; if ((q > 1.22 || q < .82) && performance.now() - cuitA > 110) cuire(true); };
   /* Le dessin couvre l'écran quand il le peut, sinon il se centre */
@@ -115,7 +119,7 @@ function grande({ couche, sp, tracer, valeur, depuis, titre, num, esc, ico, repe
   const zoomer = (nz, px = W / 2, py = H / 2) => { zVoulu = borner(nz, 1, ZMAX); vers(autour(zVoulu, px, py)); bornesZoom(); };
 
   mesurer(); ({ x, y, z } = but(0, 0, 1)); cuire(false); bornesZoom();
-  const rect = () => { const r = depuis?.isConnected && depuis.getBoundingClientRect(); if (!r || r.bottom < 0 || r.top > innerHeight) return null; const s = scene.getBoundingClientRect(), g = M.grossi(), v = depuis.querySelector("svg"), q = (v || depuis).getBoundingClientRect(), b = v?.viewBox.baseVal, u = b?.width ? q.width / b.width : q.width / vw; return `translate(${(q.left + (b?.width ? vx - b.x : 0) * u - s.left) / g}px,${(q.top - s.top) / g}px) scale(${vw * u / g / (L0 * cuit)})`; }; // la page peut montrer plus large que le dessin : marges, terrain prolongé
+  const rect = () => { const r = depuis?.isConnected && depuis.getBoundingClientRect(); if (!r || r.bottom < 0 || r.top > innerHeight) return null; const s = scene.getBoundingClientRect(), g = M.grossi(), v = depuis.querySelector("svg"), q = (v || depuis).getBoundingClientRect(), b = v?.viewBox.baseVal, u = b?.width ? q.width / b.width : q.width / vw; return `translate(${(q.left + (b?.width ? vx - b.x : 0) * u - s.left) / g}px,${(q.top + (b?.width && cadrer ? vy - b.y : 0) * u - s.top) / g}px) scale(${vw * u / g / (L0 * cuit)})`; }; // la page peut montrer plus large que le dessin : marges, terrain prolongé
   const enVol = oui => el.classList.toggle("en-vol", oui); // entre la page et sa place, la planche est un papier opaque
   const barres = [[el.querySelector(".gp-haut"), "translateY(-100%)"], [el.querySelector(".gp-bas"), "translateY(100%)"]]; // une barre entre et sort entière, par son bord, avec son texte : une feuille passe sur l'autre, jamais deux titres lisibles ensemble, jamais une barre vide
   if (M.bouge()) {
@@ -148,12 +152,13 @@ function grande({ couche, sp, tracer, valeur, depuis, titre, num, esc, ico, repe
     if (g.fermer) { if (y - g.y0 > 110 || vy > 700) return demander(); fond.style.opacity = ""; return vers(but(x, y, 1), [vx, vy], () => enVol(false)); }
     if (g.bouge) { zVoulu = borner(z, 1, ZMAX); bornesZoom(); const b = z === zVoulu ? but(x + M.elan(vx), y + M.elan(vy), z) : autour(zVoulu, g.x, g.y); return vers(b, [vx, vy]); }
     const t = performance.now(), p = pt(e); if (arretee) { dernierAppui = null; return vers(Math.abs(z - zVoulu) < .001 ? but(x, y, z) : autour(zVoulu, p.x, p.y), [0, 0], () => enVol(false)); } // un simple appui arrête la planche, puis elle finit sa course
-    if (e.target.closest?.(".appel,.cote")) { dernierAppui = null; return; }
+    if (e.target.closest?.(".appel,.cote,.nom")) { dernierAppui = null; return; }
     if (dernierAppui && t - dernierAppui.t < 320 && Math.hypot(p.x - dernierAppui.x, p.y - dernierAppui.y) < 30) { dernierAppui = null; zoomer(z > 1.05 ? 1 : 2.5, p.x, p.y); } else dernierAppui = { t, ...p };
   };
   scene.addEventListener("pointerup", lever); scene.addEventListener("pointercancel", lever);
   scene.addEventListener("click", e => { if (avaler) { avaler = false; e.stopPropagation(); e.preventDefault(); } }, true); // la fin d'un glissement n'est pas un appui
   let fini = 0; scene.addEventListener("wheel", e => { e.preventDefault(); couper(); const p = pt(e); if (e.ctrlKey || Math.abs(e.deltaY) >= 40 && !e.deltaX) ({ x, y, z } = autour(z * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), p.x, p.y)); else ({ x, y, z } = but(x - e.deltaX, y - e.deltaY, z)); zVoulu = z; bornesZoom(); placer(); suivreEchelle(); clearTimeout(fini); fini = setTimeout(() => cuire(true), 140); }, { passive: false });
+  if (toucher) scene.addEventListener("click", e => { if (e.target.closest(".cote")) return; const r = toucher(e, cadre.querySelector(".gp-dessin:last-child svg")); actif = r?.id || null; nom.innerHTML = r ? r.html : aide; });
   scene.addEventListener("click", e => { const g = e.target.closest(".appel"); if (!g) return; const c = reperes.find(r => r.n === +g.dataset.n); actif = actif === c.n ? null : c.n; marquer(); nom.innerHTML = actif ? `<span class="pastille">${c.n}</span>${esc(c.texte)}` : "Touchez un repère pour lire son nom."; });
   el.querySelector(".gp-zoom").addEventListener("click", e => { const b = e.target.closest("[data-zoom]"); if (!b) return; const k = b.dataset.zoom; if (k === "tout") zoomer(1); else zoomer(zVoulu * (k === "plus" ? 1.6 : 1 / 1.6)); });
   let demander = () => {}; // la fermeture passe par l'appelant, qui tient l'historique

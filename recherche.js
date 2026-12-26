@@ -63,6 +63,11 @@
     const parFiche = new Map(); for (const e of g.get("regles")) { const l = parFiche.get(e.lien); if (l) l.push(e); else parFiche.set(e.lien, [e]); } g.set("regles", [...parFiche.values()].flat());
     return GROUPES.map(([id, nom]) => ({ id, nom, liste: g.get(id) })).filter(x => x.liste.length);
   }
+  // La pièce que l'on cherche : son nom porte les mots de la question que le titre de sa page n'a pas
+  function piece(e, mots) {
+    const a = (l, w) => l.some(x => x === singulier(w) || x.startsWith(w)), titre = decouper(e.titre), reste = mots.filter(w => !a(titre, w)); if (!e.pieces || !reste.length) return null;
+    return e.pieces.map(([id, nom]) => ({ id, nom, l: decouper(nom) })).filter(p => reste.every(w => a(p.l, w))).sort((x, y) => x.l.length - y.l.length)[0] || null;
+  }
   // Un mot de l'index tel qu'il est écrit dans le guide, accents compris
   const ecrit = (index, x) => { for (const [n] of (index.voc.get(x) || []).slice(0, 12)) { const e = index.entrees[n], m = `${e.titre || ""} ${e.corps || ""} ${e.cles || ""}`.match(/\p{L}+/gu)?.find(m => singulier(plier(m).replace(/œ/g, "oe")) === x); if (m) return m.toLowerCase(); } return x; };
   // Rien trouvé : les mots du guide qui ressemblent le plus à ce qu'on a tapé
@@ -71,5 +76,5 @@
     for (const [x, pages] of index.voc) { if (x.length < 4 || /\d/.test(x)) continue; const d = distance(w, x, 4), debut = [...w].findIndex((c, i) => c !== x[i]), meme = debut < 0 ? w.length : debut; if (d <= 4 || meme >= 3) l.push([x, d - meme * 1.2 - Math.min(2, pages.length / 12)]); }
         return [...new Set(l.sort((a, b) => a[1] - b[1]).slice(0, n * 2).map(x => ecrit(index, x[0])).filter(Boolean))].slice(0, n);
   }
-  globalThis.Recherche = { plier, nouvelIndex, ajouter, indexer, chercher, grouper, GROUPES, proches, ecrit, avecArrets, question };
+  globalThis.Recherche = { plier, nouvelIndex, ajouter, indexer, chercher, grouper, GROUPES, proches, ecrit, piece, avecArrets, question };
 })();

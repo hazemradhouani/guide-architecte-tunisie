@@ -2,7 +2,7 @@
 
 **Ouvrir le guide : https://hazemradhouani.github.io/guide-architecte-tunisie/**
 
-Un guide de chantier dessiné, pensé pour le téléphone, du contrat de mission à la garantie décennale : 18 étapes, 119 fiches de chantier, 22 fiches de matériaux, 299 points d'arrêt, 10 calculs et un lexique de 210 mots en darija.
+Encyclopédie illustrée du chantier en Tunisie, pensée pour le téléphone, du contrat de mission à la garantie décennale : 18 étapes, 119 fiches de chantier, 22 fiches de matériaux, 299 points d'arrêt, 10 calculs et un lexique de 210 mots en darija.
 
 Créé par Hazem Radhouani.
 
@@ -10,6 +10,7 @@ Créé par Hazem Radhouani.
 
 - C'est un aide-mémoire, pas un document d'exécution. La loi, votre CCTP et les plans du bureau d'études priment.
 - Ce qui porte « ? » n'est pas vérifié ou fait débat entre deux sources. Touchez une règle ou une cote pour voir d'où elle vient.
+- Les dessins de ce qui se construit viennent d'un modèle à l'échelle : la règle graduée dit vrai. Une taille sans cote est un exemple, pas une consigne.
 - Le guide n'a pas encore été relu par un ingénieur structure.
 - Textes de loi lus ou relus en décembre 2026. Vérifiez la version en vigueur.
 

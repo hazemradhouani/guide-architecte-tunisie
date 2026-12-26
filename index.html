@@ -12,7 +12,7 @@
 if (self !== top) { stop(); document.documentElement.innerHTML = '<body><p style="font:500 17px/1.5 system-ui,sans-serif;padding:16px"><a href="https://hazemradhouani.github.io/guide-architecte-tunisie/" target="_blank" rel="noopener">Ouvrir le guide de l\'architecte en Tunisie</a></p></body>'; }
 </script>
 <title>Guide de l’architecte en Tunisie</title>
-<meta name="claude:search" content="Guide de chantier pour jeunes architectes en Tunisie, de la mission à la garantie décennale. On suit les 18 étapes sur une coupe de maison qui se construit, on ouvre des fiches dessinées et on vise les points d’arrêt. Une cote touchée montre sa source. Créé par Hazem Radhouani. Aide-mémoire de chantier, carnet de contrôle, manuel de conduite de travaux.">
+<meta name="claude:search" content="Guide de chantier pour jeunes architectes en Tunisie, de la mission à la garantie décennale. On suit les 18 étapes sur une maison en trois dimensions qui se construit, on ouvre des fiches dessinées et on vise les points d’arrêt. Une cote touchée montre sa source. Créé par Hazem Radhouani. Aide-mémoire de chantier, carnet de contrôle, manuel de conduite de travaux.">
 <link rel="artifact-thumbnail" href="vignette.png">
 <link rel="artifact-thumbnail" href="vignette-sombre.png" media="(prefers-color-scheme: dark)">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -24,13 +24,14 @@ if (self !== top) { stop(); document.documentElement.innerHTML = '<body><p style
 <meta property="og:url" content="https://hazemradhouani.github.io/guide-architecte-tunisie/">
 <meta property="og:locale" content="fr_TN">
 <meta property="og:title" content="Guide de l’architecte en Tunisie">
-<meta property="og:description" content="Du contrat de mission à la décennale : une coupe de maison qui se construit, des fiches dessinées, des points d’arrêt à viser.">
+<meta property="og:description" content="Du contrat de mission à la décennale : une maison qui se construit étape par étape, des fiches dessinées, des points d’arrêt à viser.">
 <meta property="og:image" content="https://hazemradhouani.github.io/guide-architecte-tunisie/vignette.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Coupe d’une maison à un étage, des fondations à la terrasse">
+<meta property="og:image:alt" content="Maison à un étage, ouverte devant, des fondations à la terrasse">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="format-detection" content="telephone=no">
+<link rel="preload" href="data/planches/maison.json" as="fetch" crossorigin>
 <link rel="preload" href="polices/Archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="polices/PlexSans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
@@ -96,11 +97,11 @@ if (self !== top) { stop(); document.documentElement.innerHTML = '<body><p style
       <div class="bande">
         <div class="ouverture-texte">
           <h1 id="titre-guide">Le chantier, dessiné étape par étape.</h1>
-          <p class="chapeau">Un guide pour les architectes en Tunisie, du contrat de mission à la garantie décennale.</p>
+          <p class="chapeau">Encyclopédie illustrée du chantier en Tunisie, du contrat de mission à la garantie décennale.</p>
           <div class="ouverture-actions"><a class="btn primaire aimant" id="ouvrir" href="#parcours">Ouvrir le guide<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a><button class="lien" id="second" type="button">Comment s’en servir</button></div>
         </div>
       </div>
-      <div class="site"><div id="terrain" aria-hidden="true"></div><div id="maison" role="img" aria-label="Une maison à un étage, vue en coupe, se construit des fondations à la terrasse"></div></div>
+      <div class="site"><div id="maison" role="img" aria-label="Une maison à un étage, ouverte devant, se construit des fondations à la terrasse"></div></div>
     </section>
     <div class="titre-bloc"><div class="bande">
       <p class="auteur">Créé par Hazem Radhouani</p>
@@ -112,7 +113,7 @@ if (self !== top) { stop(); document.documentElement.innerHTML = '<body><p style
       <div class="essai-grille">
         <div class="geste" data-geste="1"><span class="rang"><span class="n">1</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><h3>Glissez pour construire</h3><p>Le dessin avance dans l’ordre du chantier.</p></div>
         <figure class="planche feuillet" id="essai-planche"><div class="zone-dessin feuille"></div><div class="lecteur"></div></figure>
-        <div class="geste" data-geste="2"><span class="rang"><span class="n">2</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><h3>Touchez pour vérifier</h3><p>Touchez la cote du béton de propreté&nbsp;: sa source s’ouvre.</p></div>
+        <div class="geste" data-geste="2"><span class="rang"><span class="n">2</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><h3>Touchez pour vérifier</h3><p>Touchez une pièce ou sa cote&nbsp;: la taille et la source s’ouvrent.</p></div>
         <div class="geste" data-geste="3"><span class="rang"><span class="n">3</span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><h3>Maintenez pour viser</h3><p>Un point d’arrêt se vise avant de couvrir l’ouvrage.</p><ol class="arrets" id="essai-arret"></ol><p class="petit">Ici, c’est un essai&nbsp;: rien n’est enregistré.</p></div>
         <p class="essai-fini" id="essai-fini" hidden>Vous savez vous en servir. <a class="vers-fiche" href="#e06-semelles">Voir la fiche entière<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-miterlimit="10" aria-hidden="true"><path d="m9 5.5 6.5 6.5L9 18.5"/></svg></a></p>
       </div>
@@ -143,7 +144,7 @@ if (self !== top) { stop(); document.documentElement.innerHTML = '<body><p style
   <div class="squelette" aria-hidden="true"><div class="os ligne" style="width:60%"></div><div class="os" style="aspect-ratio:6/5"></div><div class="os ligne"></div><div class="os ligne" style="width:80%"></div></div>
   <noscript><p class="bande">Les dessins et les fiches ont besoin de JavaScript.</p></noscript>
 </main>
-<footer class="pied" id="pied"><p class="pied-ligne"><span class="pied-titre">Présentation, Guide de l’architecte en Tunisie</span> <span class="pied-auteur">Créé par Hazem Radhouani</span> <span class="pied-date">Édition du <span>24 déc. 2026</span></span></p></footer>
+<footer class="pied" id="pied"><p class="pied-ligne"><span class="pied-titre">Présentation, Guide de l’architecte en Tunisie</span> <span class="pied-auteur">Créé par Hazem Radhouani</span> <span class="pied-date">Édition du <span>26 déc. 2026</span></span></p></footer>
 
 <nav class="bas" aria-label="Espaces du guide">
   <div class="onglets" id="onglets">

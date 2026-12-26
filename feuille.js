@@ -34,6 +34,7 @@ const ICO = {
   menu: '<path d="M3 6.5h18M3 12.5h18M3 18.5h18"/>',
   bas: '<path d="m5.5 9 6.5 6.5L18.5 9"/>', suiv: '<path d="m9 5.5 6.5 6.5L9 18.5"/>', prec: '<path d="M15 5.5 8.5 12l6.5 6.5"/>',
   lire: '<path d="M7.5 5v14l11.5-7z" fill="currentColor"/>', pause: '<path d="M7 5.5h2.5v13H7zM14.5 5.5H17v13h-2.5z" fill="currentColor"/>', fermer: '<path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/>',
+  situer: '<circle cx="12" cy="12" r="5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/>',
   coche: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   telecharger: '<path d="M5 2.5h9.5L19 7v14.5H5z"/><path d="M14.5 2.5V7H19M12 10v7.5M8.75 14.25 12 17.5l3.25-3.25"/>',
   agrandir: '<path d="M14.5 3.5h6v6M20 4l-6.5 6.5M9.5 20.5h-6v-6M4 20l6.5-6.5"/>', plus: '<path d="M12.5 5v15M5 12.5h15"/>', moins: '<path d="M5 12.5h15"/>', tout: '<path d="M3.5 9V3.5H9M20.5 9V3.5H15M3.5 15v5.5H9M20.5 15v5.5H15"/>',

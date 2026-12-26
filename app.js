@@ -71,6 +71,9 @@ async function chargerEtape(eid) {
   for (const [id, c] of Object.entries(d.cotes || {})) G.claims[id] ||= c; // ce qu'il faut pour écrire les cotes
   return (CACHE[eid] = d);
 }
+/* La planche d'une fiche : ses vues tirées du modèle Blender. Elle voyage à part, seulement avec sa page */
+const PLANCHES = {}, chargerPlanche = async id => PLANCHES[id] ||= await lireJson(`planches/${id}.json`);
+const chargerFiche = meta => Promise.all([chargerEtape(meta.etape.id), meta.fiche.planche && chargerPlanche(meta.fiche.id)]).then(l => l[0]), fichePrete = meta => !!CACHE[meta.etape.id] && (!meta.fiche.planche || !!PLANCHES[meta.fiche.id]);
 const statut = id => G.statuts[id] || G.claims[id]?.statut || "U";
 /* Le premier écran n'attend que l'essentiel (guide.json). Les preuves et l'index de recherche arrivent ensuite, ou dès qu'on les demande. */
 const lireJson = f => fetch("data/" + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
@@ -103,6 +106,11 @@ function piedDessin(sp) {
   if (avecSources()) bouts.push("Trait plein\u00a0: valeur lue. Tirets\u00a0: usage. Gris\u00a0: à vérifier.");
   else { if (s.has("C") && !/CCTP/.test(bouts[0])) bouts.push("Cotes\u00a0: exemple d’un CCTP."); else if (s.has("R") && !/guide|norme|français/i.test(bouts[0])) bouts.push("Cotes\u00a0: guide étranger."); if (s.has("U")) bouts.push("«\u202f?\u202f»\u00a0: à vérifier."); }
   return esc(bouts.join(" "));
+}
+function piedPlanche(D) {
+  const s = new Set(Object.values(D.vues).flatMap(v => (v.c || []).map(c => statut(c.claim)))), bouts = [D.note, D.schema ? "Schéma sans échelle." : "À\u00a0l’échelle\u00a0; sans cote, un exemple."];
+  if (avecSources()) bouts.push("Trait plein\u00a0: valeur lue. Tirets\u00a0: usage. Gris\u00a0: à vérifier."); else if (s.has("U")) bouts.push("«\u202f?\u202f»\u00a0: à vérifier.");
+  return esc(bouts.filter(Boolean).join(" "));
 }
 function puces(ids) {
   if (!avecSources()) return ids?.length && ids.every(id => statut(id) === "U") ? doute(ids) : "";
@@ -223,7 +231,7 @@ function tirerPourFermer(f, voile) {
   });
 }
 function retirerFlottant(instant, vitesse, gardeVoile) {
-  if (!FL) return; const { f, voile, retour } = FL; FL = null; $("#contexte").setAttribute("aria-expanded", "false"); f.style.pointerEvents = "none"; if (!gardeVoile) voile.style.pointerEvents = "none";
+  if (!FL) return; const { f, voile, retour, fin: suite } = FL; FL = null; suite?.(); $("#contexte").setAttribute("aria-expanded", "false"); f.style.pointerEvents = "none"; if (!gardeVoile) voile.style.pointerEvents = "none";
   const fin = () => { f.remove(); if (!gardeVoile) voile.remove(); };
   if (instant || !bouge()) fin();
   else if (vitesse) { const a = parseFloat(f.style.transform.slice(11)) || 0, d = innerHeight / grossi() - f.offsetTop - a, ms = Math.min(duree("long"), Math.max(duree("appui"), 1000 * d / vitesse)); f.animate([{ transform: `translateY(${a}px)` }, { transform: `translateY(${a + d}px)` }], { duration: ms, easing: "ease-out", fill: "forwards" }); voile.animate([{ opacity: getComputedStyle(voile).opacity }, { opacity: 0 }], { duration: ms, fill: "forwards" }); setTimeout(fin, ms); }
@@ -297,7 +305,7 @@ function indexerLaSuite() {
 const indexPret = () => { while (ATTENTE.length) Recherche.ajouter(INDEX, ATTENTE.pop()); return INDEX; };
 function entreesDeRecherche() {
   const l = [];
-  for (const r of G.recherche) l.push({ type: r.type, titre: r.titre, sous: r.sous, ...(r.arret ? { arret: r.arret, code: r.code } : {}), ...(r.claim ? { claim: r.claim } : { lien: "#" + r.lien }), cles: r.mots, corps: r.texte });
+  for (const r of G.recherche) l.push({ type: r.type, titre: r.titre, sous: r.sous, ...(r.arret ? { arret: r.arret, code: r.code } : {}), ...(r.claim ? { claim: r.claim } : { lien: "#" + r.lien }), cles: r.mots, corps: r.texte, pieces: r.pieces });
   for (const e of G.etapes) l.push({ type: "Étape " + e.n, titre: e.titre, sous: e.phase, lien: "#" + e.id.toLowerCase(), corps: `${e.synthese} ${e.prevues.join(" ")}` });
   return l;
 }
@@ -318,13 +326,16 @@ function surligner(txt, mots) {
 }
 /* L'index : la meilleure réponse avec son dessin, puis des groupes dans un ordre qui ne change jamais, chacun avec son compte exact.
    Champ vide ou recherche sans réponse : il reste toujours un chemin (dernières fiches, urgences, les ouvrages de la maison). */
-let GROUPE = "", REPONSE = null, OEIL = null, OUVRAGE_VOULU = null, ARRET_VOULU = null, choisirOuvrage = null, surCompte = null;
+let GROUPE = "", REPONSE = null, OEIL = null, OUVRAGE_VOULU = null, ARRET_VOULU = null, PIECE_VOULUE = null, montrerPieces = null, choisirOuvrage = null, surCompte = null;
 const grandEcran = matchMedia("(min-width:1024px)"), nbPoints = n => `${n}\u00a0point${n > 1 ? "s" : ""} d’arrêt`;
 function ligneReponse(x, mots, seule) {
   const id = (x.lien || "").slice(1), m = ficheMeta(id), t = surligner(x.titre, mots), fiche = (x.type === "Fiche" || x.type === "Matériau") && m;
-  const sous = fiche ? `${esc(ouFiche(m))} · ${nbPoints(m.fiche.nbArrets)}` : x.type === "Règle" || x.type === "Choix" ? (seule ? esc(x.sous) : "") : enAr(x.sous || "");
-  return `<li><a class="reponse${x.code ? " code" : ""}" ${x.claim ? `href="#" data-claims="${brut(x.claim)}"` : `href="${brut(x.lien)}"`}${m ? ` data-apercu="${brut(id)}"` : ""}${x.arret ? ` data-arret="${brut(x.arret)}"` : ""}>${x.code ? `<span class="n">${esc(x.code)}</span>` : ""}<span>${t}</span>${sous ? `<span class="sous-reponse">${sous}</span>` : ""}</a></li>`;
+  const pc = fiche && Recherche.piece(x, mots), sous = fiche ? `${esc(ouFiche(m))} · ${pc ? surDessin(pc, mots) : nbPoints(m.fiche.nbArrets)}` : x.type === "Règle" || x.type === "Choix" ? (seule ? esc(x.sous) : "") : enAr(x.sous || "");
+  return `<li><a class="reponse${x.code ? " code" : ""}" ${x.claim ? `href="#" data-claims="${brut(x.claim)}"` : `href="${brut(x.lien)}"`}${m ? ` data-apercu="${brut(id)}"` : ""}${x.arret ? ` data-arret="${brut(x.arret)}"` : ""}${pc ? ` data-piece="${brut(pc.id)}"` : ""}>${x.code ? `<span class="n">${esc(x.code)}</span>` : ""}<span>${t}</span>${sous ? `<span class="sous-reponse">${sous}</span>` : ""}</a></li>`;
 }
+/* Une page trouvée par une pièce de son dessin le dit, et s'ouvre dessus */
+const surDessin = (pc, mots) => `sur le dessin\u00a0: ${surligner(pc.nom, mots)}`;
+const carteTrouvee = (x, mots, plus) => { const id = x.lien.slice(1), pc = Recherche.piece(x, mots); return carteFiche(ficheMeta(id).fiche, { avecEtape: true, attr: ` data-apercu="${brut(id)}"${pc ? ` data-piece="${brut(pc.id)}"` : ""}`, titre: surligner(x.titre, mots), dessin: pc && surDessin(pc, mots), ...plus }); };
 /* Les règles se lisent sous le nom de leur fiche */
 function listeReponses(g, l, mots) {
   if (g.id !== "regles") return `<ol>${l.map(x => ligneReponse(x, mots)).join("")}</ol>`;
@@ -335,22 +346,22 @@ const groupe = (id, nom, n, corps) => `<section class="groupe" aria-labelledby="
 const parOuvrage = () => groupe("ouvrages", "Par ouvrage", 0, `<div class="tri"><div class="tri-cases">${G.familles.map(x => `<a href="#atlas" data-vers-ouvrage="${x.id}">${esc(x.court)}</a>`).join("")}</div></div>`);
 function peindreReponses() {
   const { groupes, mots, liste } = REPONSE, zone = $("#reponses"), g = groupes.find(x => x.id === GROUPE), n1 = liste[0], id1 = (n1.lien || "").slice(1);
-  if (g) zone.innerHTML = `<button class="voir-tout" type="button" data-voir="">${ico("prec", "debut")}Toutes les réponses</button>` + groupe(g.id, g.nom, g.liste.length, g.id === "fiches" || g.id === "materiaux" ? `<ol class="cartes">${g.liste.map(x => `<li>${carteFiche(ficheMeta(x.lien.slice(1)).fiche, { avecEtape: true, attr: ` data-apercu="${brut(x.lien.slice(1))}"`, titre: surligner(x.titre, mots) })}</li>`).join("")}</ol>` : listeReponses(g, g.liste, mots));
-  else zone.innerHTML = `<ol class="meilleure" aria-label="Meilleure réponse">${n1.type === "Fiche" || n1.type === "Matériau" ? `<li>${carteFiche(ficheMeta(id1).fiche, { avecEtape: true, attr: ` data-apercu="${brut(id1)}"`, niveau: "h2", titre: surligner(n1.titre, mots) })}</li>` : ligneReponse(n1, mots, true)}</ol>
+  if (g) zone.innerHTML = `<button class="voir-tout" type="button" data-voir="">${ico("prec", "debut")}Toutes les réponses</button>` + groupe(g.id, g.nom, g.liste.length, g.id === "fiches" || g.id === "materiaux" ? `<ol class="cartes">${g.liste.map(x => `<li>${carteTrouvee(x, mots)}</li>`).join("")}</ol>` : listeReponses(g, g.liste, mots));
+  else zone.innerHTML = `<ol class="meilleure" aria-label="Meilleure réponse">${n1.type === "Fiche" || n1.type === "Matériau" ? `<li>${carteTrouvee(n1, mots, { niveau: "h2" })}</li>` : ligneReponse(n1, mots, true)}</ol>
     ${groupes.map(x => [x, x.liste.filter(y => y !== n1)]).filter(([, l]) => l.length).map(([x, l]) => groupe(x.id, l.length < x.liste.length ? "Autres " + x.nom.toLowerCase() : x.nom, l.length, listeReponses(x, l.slice(0, 3), mots) + (l.length > 3 ? `<button class="voir-tout" type="button" data-voir="${x.id}">Voir les ${x.liste.length}${ico("suiv")}</button>` : ""))).join("")}`;
-  vignettesIndex(); apercevoir($("[data-apercu]", zone)?.dataset.apercu);
+  vignettesIndex(); { const a = $("[data-apercu]", zone)?.dataset; apercevoir(a?.apercu, a?.piece); }
 }
 function vignettesIndex() {
   OEIL?.disconnect(); const l = $$("#resultats [data-vignette]"); if (!l.length) return;
   chargerVignettes().then(() => { OEIL = new IntersectionObserver(v => { for (const x of v) if (x.isIntersecting) { OEIL.unobserve(x.target); dessinerVignette(x.target); } }, { rootMargin: "200px 0px" }); l.forEach(x => OEIL.observe(x)); }, () => {});
 }
 /* Grand écran : le dessin de la réponse choisie, à droite de la liste. Le trait d'abord, puis ses mots et ses cotes dès que l'étape est lue. Les repères numérotés n'y sont pas : leur légende est sur la fiche */
-function apercevoir(id) {
-  const z = $("#apercu"); if (!z || !id || !grandEcran.matches || z.dataset.id === id) return; z.dataset.id = id;
-  const x = fichesEnOrdre()[rangDe(id)], ici = () => z.dataset.id === id;
+function apercevoir(id, piece = "") {
+  const z = $("#apercu"), cle = id + " " + piece; if (!z || !id || !grandEcran.matches || z.dataset.id === cle) return; z.dataset.id = cle;
+  const x = fichesEnOrdre()[rangDe(id)], ici = () => z.dataset.id === cle;
   chargerVignettes().then(() => { if (!ici()) return null; const sp = { titre: x.fiche.titre, ...G.vignettes[id] };
-    z.innerHTML = `<div class="apercu-dessin feuille"></div><div class="apercu-nom"><strong>${esc(x.fiche.titre)}</strong><span class="petit">${esc(ouFiche(x))} · ${nbPoints(x.fiche.nbArrets)}</span></div>`; dessinerDans($(".apercu-dessin", z), sp, { mini: true, titre: false }); return chargerEtape(x.etape.id); }).then(d => { if (!d || !ici()) return;
-    const zone = $(".apercu-dessin", z); dessinerDans(zone, { ...d.dessins[d.fiches.find(f => f.id === id).dessin], callouts: [] }, { titre: false }); for (const e of $$("[tabindex]", zone)) { e.removeAttribute("tabindex"); e.removeAttribute("role"); } }).catch(() => {}); // une image : rien à y toucher
+    z.innerHTML = `<div class="apercu-dessin feuille"></div><div class="apercu-nom"><strong>${esc(x.fiche.titre)}</strong><span class="petit">${esc(ouFiche(x))} · ${nbPoints(x.fiche.nbArrets)}</span></div>`; G.vignettes[id].r ? $(".apercu-dessin", z).innerHTML = R.vignette(G.vignettes[id]) : dessinerDans($(".apercu-dessin", z), sp, { mini: true, titre: false }); return chargerFiche(x); }).then(d => { if (!d || !ici()) return;
+    const zone = $(".apercu-dessin", z), D = PLANCHES[id]; if (D) { const v = vuesDe(D), la = piece && v.find(v => D.vues[v].n.some(n => n[0] === piece)); dessinerVue(zone, D, la || v[0], { titre: false }); allumer($("svg", zone), la && [piece]); } else dessinerDans(zone, { ...d.dessins[d.fiches.find(f => f.id === id).dessin], callouts: [] }, { titre: false }); for (const e of $$("[tabindex]", zone)) { e.removeAttribute("tabindex"); e.removeAttribute("role"); } }).catch(() => {}); // une image : rien à y toucher
 }
 function chercher(q) {
   const res = $("#resultats"), page = html => { res.innerHTML = `<div class="index-grille"><div class="index">${html}</div><aside class="apercu" id="apercu" aria-hidden="true"></aside></div>`; res.scrollTop = 0; }, dire = m => { clearTimeout(chercher.dit); chercher.dit = setTimeout(() => annoncer(m), 500); };
@@ -443,6 +454,38 @@ function dessinerDans(zone, sp, opts = {}) {
   zone._mesure = () => Math.round(largeurUtile(zone, sp, opts) / 8); zone._seau = zone._mesure();
   return large;
 }
+/* La largeur d'un mot avec les lettres du PDF, pour un corps de 1 */
+const lettresPdf = t => { toile.font = '400 100px "IBM Plex Sans"'; return toile.measureText(t).width / 100; };
+/* Une vue du modèle, à la largeur de sa zone et dans la hauteur permise. Sur un grand dessin, les mots grandissent un peu */
+const vuesDe = D => Object.keys(D.vues).filter(v => v !== "faux" && v !== "juste"), hauteurPermise = zone => { const h = PAPIER ? 0 : parseFloat(getComputedStyle(zone).maxHeight); return h > 0 ? h : 0; };
+const POSES = new Map();
+function dessinerVue(zone, D, vue, opts = {}) {
+  zone.classList.add("du-modele"); const W = largeurZone(zone) || 340, s = echelle(W);
+  // chercher la place des noms est le seul long calcul : fait une fois par vue et par taille, puis gardé
+  const o = { claims: G.claims, largeur: W / s, hmax: hauteurPermise(zone) / s, noms: opts.noms }, cle = [D.id, vue, opts.noms, Math.round(o.largeur * 4), Math.round(o.hmax * 4), Object.keys(G.claims).length].join(), pose = POSES.get(cle) || R.placer(D, vue, o.largeur, o);
+  if (POSES.size > 60) POSES.clear(); POSES.set(cle, pose);
+  zone._mesure = () => Math.round(largeurZone(zone) / 8) + " " + Math.round(hauteurPermise(zone) / 16); zone._seau = zone._mesure(); // mesurer avant d'écrire : lue après, la page calculerait un dessin sans son étape ni ses pièces choisies, puis fondrait 300 traits vers le bon état
+  zone.innerHTML = R.planche(D, vue, { ...o, pose, ...opts });
+}
+/* La pièce sous le doigt : son nom, ou son dessin. L'acier, une cale, une membrane sont fins : ils répondent aussi quand on touche juste à côté */
+const FINES = ".m-acier,.m-cale,.m-etanch,.m-etanch-2,.m-metal,.m-souple";
+function pieceSous(svg, D, e) {
+  const nom = e.target.closest(".nom"); if (nom) return nom.dataset.piece; if (!e.detail && !e.pointerType) return null; const vise = e.target.closest(".r[data-o]")?.dataset.o; let bon = D.pieces[vise] ? vise : null; // les coordonnées d'un clic sont arrondies : au bord d'une pièce, c'est elle qui a reçu le doigt
+  for (const r of [0, 6, 11]) for (let i = 0; i < (r ? 8 : 1); i++) { const x = document.elementFromPoint(e.clientX + r * Math.cos(i * Math.PI / 4), e.clientY + r * Math.sin(i * Math.PI / 4))?.closest(".r[data-o]"); if (!x || !svg.contains(x) || !D.pieces[x.dataset.o]) continue; if (x.matches(FINES)) return x.dataset.o; if (!r) bon = x.dataset.o; }
+  return bon;
+}
+/* Allumer des pièces : le reste du dessin s'efface à demi. Sans pièce, tout revient */
+function allumer(svg, ids) { if (!svg) return; svg.classList.toggle("choisi", !!ids?.length); for (const x of $$(".r[data-o],.nom", svg)) x.classList.toggle("on", !!ids?.includes(x.dataset.o || x.dataset.piece)); }
+const taillePiece = p => p.v ? `${esc(p.v)}${statut(p.c[0]) === "U" && !/\?$/.test(p.v) ? "\u202f?" : ""}` : "";
+function cartePiece(p, arret) {
+  const lien = (attr, t) => `<li><button type="button" ${attr}><span>${t}</span>${ico("suiv", "fin")}</button></li>`, liens = [p.c.length ? lien(`data-claims="${brut(p.c.join(" "))}" data-titre="${brut(p.n)}"`, p.v ? "D’où vient cette taille" : "Voir la source") : "", arret ? lien("data-vers-arret", "Aller au point d’arrêt") : ""].join("");
+  return `${p.v ? `<div class="preuve"><p class="valeur">${taillePiece(p)}</p><p class="petit">${EXEMPLE[statut(p.c[0])]}</p></div>` : p.c.length ? "" : `<p class="petit">Sa taille est celle de vos plans.</p>`}${arret ? `<p>${esc(arret.ordre)}</p>` : ""}${liens ? `<ul class="menu">${liens}</ul>` : ""}`;
+}
+/* Ouvrir la carte de la pièce touchée. Rend null si le doigt n'est sur aucune pièce */
+function toucherPiece(zone, D, e, arrets, allume) {
+  const id = pieceSous($("svg", zone), D, e), p = id && D.pieces[id]; if (!p) return null; const a = arrets.find(x => x.id === p.check);
+  const c = ouvrirFlottant({ titre: p.n, html: cartePiece(p, a), depuis: pointDe(e, e.target), etiquette: "Pièce du dessin" }); allume([id]); FL.fin = () => allume(null); return { c, a };
+}
 function observerLargeur(zone, redessin) {
   const voir = () => { if (zone.clientWidth && zone._mesure && zone._mesure() !== zone._seau) redessin(); }, ro = new ResizeObserver(voir);
   ro.observe(zone); addEventListener("resize", voir); PEINTRES.add(redessin); auNettoyage(() => { ro.disconnect(); removeEventListener("resize", voir); PEINTRES.delete(redessin); });
@@ -504,12 +547,12 @@ const nomVisa = (v, ordre) => `${v ? "Visé. Retirer le visa" : "Maintenir pour 
 const htmlStop = (a, v) => `<button class="maintenir stop" type="button" data-point="${brut(a.id)}" data-ordre="${brut(a.ordre)}" aria-pressed="${!!v}" aria-label="${brut(nomVisa(v, a.ordre))}">${OCTOGONE}</button>`;
 const htmlEffacer = () => `<button class="maintenir effacer" type="button" data-point="tout" data-action="effacer" aria-pressed="false" aria-label="Maintenir pour effacer toutes les coches"><svg class="anneau" viewBox="0 0 28 28" aria-hidden="true"><circle class="piste" cx="14" cy="14" r="11"/><path class="remplit" pathLength="1" d="M14 3a11 11 0 1 1 0 22a11 11 0 1 1 0-22z"/></svg>Maintenir pour effacer</button>`;
 /* Dite une fois, au-dessus de la liste. En mode calme, un appui suffit : la question suit */
-const consigne = () => bouge() ? "Vérifiez avant de couvrir, puis maintenez l’octogone rouge pour viser." : "Vérifiez avant de couvrir, puis touchez l’octogone rouge pour viser.";
+const consigne = () => bouge() ? "Vérifié ? Maintenez l’octogone pour viser." : "Vérifié ? Touchez l’octogone pour viser.";
 const motArret = v => v ? "Visé le " + dateFr(v.le) : "";
 function htmlArret(a, avecFiche, ici) {
   const tenu = ici && a.code && !a.code.startsWith(ici + " ") ? fichesEnOrdre().find(x => a.code.startsWith(x.num + " ")) : null; // point tenu par une autre fiche
   const v = etat.visas[a.id];
-  const renvois = (a.reperes || []).map(n => `<button class="pastille" type="button" data-vers-repere="${n}" aria-label="Voir le repère ${n} sur le dessin">${n}</button>`).join("");
+  const renvois = a.pieces?.length ? `<button class="pastille" type="button" data-vers-pieces="${brut(a.pieces.map(p => p[0]).join(" "))}" aria-label="Voir sur le dessin\u00a0: ${esc(a.pieces.map(p => p[1].n).join(", "))}">${ico("situer")}</button>` : (a.reperes || []).map(n => `<button class="pastille" type="button" data-vers-repere="${n}" aria-label="Voir le repère ${n} sur le dessin">${n}</button>`).join("");
   const reste = a.c.filter(id => !a.tol || id !== a.tol.c);
   return `<li class="arret${v ? " vise" : ""}" id="arret-${brut(a.id)}" data-point="${brut(a.id)}"${avecFiche ? ` data-fiche="${brut(a.fiche.id)}"` : ""}>
     ${htmlStop(a, v)}<div class="arret-dit"><p class="ordre">${esc(a.ordre)}</p><p class="verif">${esc(a.verif)}</p>
@@ -641,9 +684,12 @@ function fermerGrande(instant) {
   else { if (!barreGardee()) defiler(); g.fermer(barreGardee() && defiler); g.bouton?.focus({ preventScroll: true }); } // sans barre (téléphone), la page défile de nouveau tout de suite
   depiler(fermerGrande);
 }
-function ouvrirGrande({ sp, options = {}, valeur = Infinity, depuis, titre, num, bouton }) {
+function ouvrirGrande({ sp, D, vue, options = {}, valeur = Infinity, depuis, titre, num, bouton }) {
   if (GRANDE) return; arreterLecture(); figer(true); // avant de mesurer : la planche s'ouvre à sa largeur définitive
-  GRANDE = window.Planche.grande({ couche: $("#couche"), sp, valeur, depuis, titre, num: num && R.chiffres(num), esc, ico, reperes: sp.callouts || [], tracer: k => R.dessin(sp, { claims: G.claims, ...options, k }) });
+  const du = D && { reperes: [], aide: `Touchez une pièce pour lire son nom${Object.values(D.pieces).some(p => p.v) ? " et sa taille" : ""}.`,
+    cadrer: (W, H) => { const s = echelle(W), z = R.placer(D, vue, W / s, { claims: G.claims, hmax: H / s }); return { view: [z.x, z.y, z.l, z.h].map(n => n * z.k), tracer: k => R.planche(D, vue, { claims: G.claims, ...options, pose: z, zoom: z.k / k / s }) }; },
+    toucher: (e, svg) => { const id = pieceSous(svg, D, e), p = id && D.pieces[id]; allumer(svg, p && [id]); return p ? { id, html: `<strong>${esc(p.n)}</strong>${p.v ? ` <span>${taillePiece(p)}</span>` : ""}` } : null; } };
+  GRANDE = window.Planche.grande({ couche: $("#couche"), sp, valeur, depuis, titre, num: num && R.chiffres(num), esc, ico, ...(du || { reperes: sp.callouts || [], tracer: k => R.dessin(sp, { claims: G.claims, ...options, k }) }) });
   GRANDE.bouton = bouton; GRANDE.surDemande(() => fermerGrande()); pieger(GRANDE.el); $("#haut").inert = $("#vue").inert = $("#pied").inert = $(".bas").inert = true; empiler(fermerGrande);
 }
 
@@ -662,49 +708,43 @@ function vueAccueil(main) {
   // L'entrée reste à portée de main : dans l'en-tête dès que le bouton de la page n'est plus à l'écran
   const vus = new Set(), porte = new IntersectionObserver(l => { for (const x of l) x.isIntersecting ? vus.add(x.target) : vus.delete(x.target); entrer.inert = vus.size > 0; }, { rootMargin: "-56px 0px 0px" });
   porte.observe(ouvrir); auNettoyage(() => { porte.disconnect(); entrer.inert = true; });
-  monterMaison($("#maison"), $("#terrain"));
-  const io = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { io.disconnect(); chargerEtape(ficheMeta(FICHE_ESSAI).etape.id).then(d => { if ($("#essai-planche")) monterEssai(d); }, () => {}); } }, { rootMargin: "700px 0px" });
+  monterMaison($("#maison"));
+  const io = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { io.disconnect(); chargerFiche(ficheMeta(FICHE_ESSAI)).then(d => { if ($("#essai-planche")) monterEssai(d); }, () => {}); } }, { rootMargin: "700px 0px" });
   io.observe($("#essai")); auNettoyage(() => io.disconnect());
 }
-/* La coupe de maison, posée au bord bas de la feuille. Le sol et l'arrivée d'eau continuent jusqu'aux bords : même moteur, même échelle, même trame. */
-function monterMaison(zone, terrain) {
-  const site = zone.parentElement, N = G.etapes.length, joue = !etat.coupeVue && bouge(); let v = joue ? 1 : N, avancer = [], raf = 0, large = 0;
+/* La maison du modèle, entière et sans un mot. Elle se construit à la première visite ; ce qui reste à bâtir est déjà tracé, à peine. */
+function monterMaison(zone) {
+  const site = zone.parentElement, N = G.etapes.length, joue = !etat.coupeVue && bouge(); let v = joue ? 1 : N, avancer = null, raf = 0, large = 0;
   const peindre = () => {
-    zone.style.width = zone.style.height = ""; large = PAPIER || site.clientWidth;
-    const l = 6 * Math.floor((PAPIER || Math.min(zone.clientWidth, site.clientHeight * 1.18)) / 6), k = 360 / l; if (!(l > 0)) { large = 0; return; } // pas encore de place : le guetteur de taille rappelle dès qu'il y en a
-    zone.style.width = l + "px"; zone.style.height = l / 1.2 + "px"; // multiple de 6 : tout tombe sur un pixel entier, le trait de sol ne fait pas de marche
-    zone.innerHTML = R.dessin(G.coupe, { claims: G.claims, parEtape: true, fantome: true, titre: false, k });
-    const x0 = PAPIER ? 0 : -zone.offsetLeft * k, x1 = x0 + large * k, c = G.coupe, y = c.layers.find(x => x.mat === "terre" && !x.e).rect[1], eau = c.lines.find(x => x.cls === "eau" && x.pts[0][0] === 0), px = Math.ceil((308 - y) / k), h = px * k;
-    terrain.style.height = px + "px";
-    terrain.innerHTML = x0 > -1 ? "" : R.dessin({ titre: "", type: "coupe", view: [x0, 300 - h, x1 - x0, h], layers: [{ mat: "terre", rect: [x0, y, -x0, 300 - y] }, { mat: "terre", rect: [360, y, x1 - 360, 300 - y] }],
-      lines: [{ cls: "sol", pts: [[x0, y], [0, y]] }, { cls: "sol", pts: [[360, y], [x1, y]] }, { e: eau.e, cls: "eau", pts: [[x0, eau.pts[0][1]], [0, eau.pts[0][1]]] }] }, { claims: {}, parEtape: true, titre: false, k });
-    avancer = [zone, terrain].map(z => $("svg", z)).filter(Boolean).map(window.Planche.monter); avancer.forEach(f => f(v));
+    const l = PAPIER ? PAPIER * .7 : zone.clientWidth, h = PAPIER ? 1e4 : zone.clientHeight; large = l > 0 && h > 0 ? site.clientWidth : 0; if (!large) return; // pas encore de place : le guetteur de taille rappelle dès qu'il y en a
+    zone.innerHTML = R.planche(G.maison, "3d", { claims: {}, largeur: l, hmax: h, nu: true, fantome: true, titre: false }); avancer = window.Planche.monter($("svg", zone)); avancer(v);
   };
   peindre();
   const ro = new ResizeObserver(() => { if (!PAPIER && (site.clientWidth !== large || pointeurFin.matches)) peindre(); }); ro.observe(site); PEINTRES.add(peindre); // sur téléphone, la barre d'adresse change la hauteur : on ne redessine pas
   if (joue) {
     const M = MONTEE(N); let t0 = 0;
-    const pas = h => { t0 ||= h; const u = Math.min(1, (h - t0) / MONTEE_MS), i = Math.max(1, M.findIndex(x => x[0] >= u)), [a, x] = M[i - 1], [b, y] = M[i]; v = x + (y - x) * (u - a) / (b - a); avancer.forEach(f => f(v)); raf = u < 1 ? requestAnimationFrame(pas) : 0; };
+    const pas = h => { t0 ||= h; const u = Math.min(1, (h - t0) / MONTEE_MS), i = Math.max(1, M.findIndex(x => x[0] >= u)), [a, x] = M[i - 1], [b, y] = M[i]; v = x + (y - x) * (u - a) / (b - a); avancer?.(v); raf = u < 1 ? requestAnimationFrame(pas) : 0; };
     raf = requestAnimationFrame(pas);
   }
   etat.coupeVue = true; auNettoyage(() => { ro.disconnect(); PEINTRES.delete(peindre); cancelAnimationFrame(raf); });
 }
 /* Les trois gestes, sur une vraie fiche. Chaque geste réussi coche son numéro ; le point d'arrêt porte un numéro d'essai et n'est jamais enregistré. */
 function monterEssai(d) {
-  const f = d.fiches.find(x => x.id === FICHE_ESSAI), sp = { ...d.dessins[f.dessin], callouts: [] }, N = sp.steps.length, fig = $("#essai-planche"), zone = $(".zone-dessin", fig), faits = new Set();
+  const f = d.fiches.find(x => x.id === FICHE_ESSAI), D = PLANCHES[f.id], titres = f.planche.pas, N = D.pas, fig = $("#essai-planche"), zone = $(".zone-dessin", fig), faits = new Set();
   const fait = n => {
     if (faits.has(n)) return; faits.add(n); $(`.geste[data-geste="${n}"]`).classList.add("fait"); vibrer(8);
     if (faits.size === 3) { const x = $("#essai-fini"); x.hidden = false; window.Mouvement.entrer(x, { dy: 8, ms: duree("long") }); annoncer("Les trois gestes sont faits."); } else annoncer(`Geste ${n} fait.`);
   };
-  fig.insertAdjacentHTML("beforeend", legende(piedDessin(sp)));
+  fig.insertAdjacentHTML("beforeend", legende(piedPlanche(D)));
   $(".lecteur", fig).outerHTML = htmlLecteur(N, "Construire la semelle", false);
   let v = 2, avancer = null, pret = false; // à l'étape 2, la cote à toucher est déjà là et il reste à construire
-  const peindre = () => { dessinerDans(zone, sp, { prolonger: true }); avancer = window.Planche.monter($("svg", zone)); avancer(v); };
+  const peindre = () => { dessinerVue(zone, D, "coupe"); avancer = window.Planche.monter($("svg", zone)); avancer(v); };
   peindre(); observerLargeur(zone, peindre);
-  reglette($(".lecteur", fig), { N, depart: v, quoi: "Construire la semelle", titre: p => sp.steps[p - 1].titre, poser: x => { v = x; avancer(x); }, surPas: () => { if (pret) fait(1); } }); pret = true;
+  reglette($(".lecteur", fig), { N, depart: v, quoi: "Construire la semelle", titre: p => titres[p - 1], poser: x => { v = x; avancer(x); }, surPas: () => { if (pret) fait(1); } }); pret = true;
   const liste = $("#essai-arret"), a = tousArrets().find(x => x.id === ARRET_ESSAI); liste.innerHTML = htmlArret({ ...a, id: "essai", reperes: [] }, false);
   const li = liste.firstElementChild, b = $(".maintenir", li); b._essai = oui => { peindreArret(li, oui ? { le: Date.now() } : null); if (oui) { vibrer(14); fait(3); } }; brancherMaintien(li);
   $("#essai").addEventListener("click", e => { if (e.target.closest("[data-claims]")) fait(2); });
+  zone.addEventListener("click", e => { if (!e.target.closest(".cote") && toucherPiece(zone, D, e, [], ids => allumer($("svg", zone), ids))) fait(2); });
 }
 
 /* ---------- Vues ---------- */
@@ -715,28 +755,15 @@ function metaEtape(e) {
   const n = ids.filter(id => etat.visas[id]).length;
   return { vises: n, dit: `${n} point${n > 1 ? "s" : ""} visé${n > 1 ? "s" : ""} sur ${ids.length}`, txt: `${e.fiches.length} fiche${e.fiches.length > 1 ? "s" : ""} · ${n ? `${n}\u00a0point${n > 1 ? "s" : ""} visé${n > 1 ? "s" : ""} sur ${ids.length}` : `${ids.length}\u00a0point${ids.length > 1 ? "s" : ""} d’arrêt`}`, ids, faite: ids.length > 0 && n === ids.length };
 }
-function htmlCoupe(id, bas = "") { return `<figure class="planche feuillet coupe" id="${id}"><div class="zone-dessin feuille"></div>${bas || legende(esc(G.coupe.echelle), true)}</figure>`; }
-/* Ce qui est dessiné au plus près du point touché : les parties fines restent faciles à viser. cle(pièce) dit ce qu'on cherche (son étape, ou l'élément de la maison) ; une pièce sans clé ne répond pas */
-function sousDoigt(svg, e, cle) {
-  const m = svg.getScreenCTM(); if (!m) return null;
-  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), v = G.coupe, seg = (a, b) => {
-    const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p.x - a[0]) * dx + (p.y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
-    return Math.hypot(p.x - a[0] - t * dx, p.y - a[1] - t * dy); };
-  const l = [], noter = (x, d, aire) => { const id = cle(x); if (id && d < 16) l.push([id, d + (x.e ? 0 : 9), aire]); }; // le terrain de fond ne répond que si rien d'autre n'est tout près
-  for (const x of v.layers) if (x.rect) { const [a, b, w, h] = x.rect, dx = Math.max(a - p.x, 0, p.x - a - w), dy = Math.max(b - p.y, 0, p.y - b - h); noter(x, Math.hypot(dx, dy), w * h); }
-    else for (let i = 0; i < x.poly.length; i++) noter(x, seg(x.poly[i], x.poly[(i + 1) % x.poly.length]), 300);
-  for (const x of v.lines) for (let i = 1; i < x.pts.length; i++) noter(x, seg(x.pts[i - 1], x.pts[i]), 40);
-  for (const g of $$(".et path:not(.axe-g *):not(.niveau *)", svg)) { const b = g.getBBox(), dx = Math.max(b.x - p.x, 0, p.x - b.x - b.width), dy = Math.max(b.y - p.y, 0, p.y - b.y - b.height), et = g.closest(".et").dataset; noter({ e: et.etape, o: et.ouvrage }, Math.hypot(dx, dy) + 1, b.width * b.height + 60); }
-  const bon = l.sort((a, b) => Math.round(a[1] / 2) - Math.round(b[1] / 2) || a[2] - b[2]);
-  return bon.length ? bon[0][0] : null;
-}
-/* Monte la coupe et rend poser(v), qui la construit jusqu'à la valeur v */
-function peindreCoupe(fig, valeur, apres, plus = {}) {
-  const zone = $(".zone-dessin", fig), options = { parEtape: true, fantome: true, ...plus }; let v = valeur, avancer = null;
-  const peindre = () => { dessinerDans(zone, G.coupe, options); avancer = window.Planche.monter($("svg", zone)); avancer(v); apres?.(zone); };
+function htmlCoupe(id, bas = "") { return `<figure class="planche feuillet coupe" id="${id}"><div class="zone-dessin feuille"></div>${bas || legende(esc(G.maison.note), true)}</figure>`; }
+/* La maison du modèle, bâtie jusqu'à la valeur v. eclairer(choix) allume les pièces choisies, par leur étape ou leur ouvrage ; sous(e) rend la pièce touchée */
+const piecesOu = f => Object.entries(G.maison.pieces).filter(([, p]) => f(p)).map(([id]) => id);
+function peindreMaison(fig, valeur, { apres, noms = true } = {}) {
+  const zone = $(".zone-dessin", fig); let v = valeur, avancer = null;
+  const peindre = () => { dessinerVue(zone, G.maison, "3d", { fantome: true, noms }); avancer = window.Planche.monter($("svg", zone)); avancer(v); apres?.(); };
   peindre(); observerLargeur(zone, peindre);
-  $("[data-agrandir]", fig)?.addEventListener("click", e => ouvrirGrande({ sp: G.coupe, options, valeur: v, depuis: zone, titre: "La maison en coupe", bouton: e.currentTarget }));
-  return { zone, poser: x => { v = x; avancer(x); } };
+  $("[data-agrandir]", fig)?.addEventListener("click", e => ouvrirGrande({ D: G.maison, vue: "3d", options: { fantome: true }, valeur: v, depuis: zone, titre: "La maison", bouton: e.currentTarget }));
+  return { zone, poser: x => { v = x; avancer(x); }, eclairer: ids => allumer($("svg", zone), ids), sous: e => G.maison.pieces[pieceSous($("svg", zone), G.maison, e)] };
 }
 
 /* Le numéro d'une étape. Son anneau n'apparaît qu'au premier point visé, puis se ferme avec les suivants */
@@ -756,25 +783,25 @@ function vueParcours(main) {
     <p class="petit avis">Aide-mémoire\u00a0: la loi, votre CCTP et les plans du BET priment. Ce qui porte «\u202f?\u202f» n’est pas vérifié. Le guide n’a pas encore été relu par un ingénieur structure.</p>`;
   const fig = $("#coupe"), cta = $("#vers-etape"), reste = $("#reste"), depart = memo?.pas || (vu ? vu.n : N);
   const bouton = (e, lib) => { cta.href = "#" + e.id.toLowerCase(); cta.innerHTML = `${lib} l’étape ${e.n}${ico("suiv")}`; const ids = metaEtape(e).ids, n = ids.filter(id => !etat.visas[id]).length; reste.textContent = n ? `Étape ${e.n}\u00a0: ${n}\u00a0point${n > 1 ? "s" : ""} d’arrêt à viser` : ids.length ? "Tous ses points sont visés" : ""; };
-  const coupe = peindreCoupe(fig, depart), zone = coupe.zone;
+  const maison = peindreMaison(fig, depart), zone = maison.zone;
   let premiere = true;
-  const lect = reglette($(".lecteur", fig), { N, depart, quoi: "Construire la maison", titre: p => G.etapes[p - 1].titre, poser: coupe.poser, surPas: p => { if (premiere) return; bouton(G.etapes[p - 1], "Ouvrir"); } });
+  const lect = reglette($(".lecteur", fig), { N, depart, quoi: "Construire la maison", titre: p => G.etapes[p - 1].titre, poser: maison.poser, surPas: p => { if (premiere) return; bouton(G.etapes[p - 1], "Ouvrir"); } });
   premiere = false; if (vu && depart === vu.n) bouton(vu, "Reprendre"); else if (memo?.pas && memo.pas < N) bouton(G.etapes[memo.pas - 1], "Ouvrir"); else { bouton(G.etapes[0], "Commencer à"); }
   if (!vu && !memo && !etat.coupeVue) { premiere = true; lect.defiler(MONTEE(N), MONTEE_MS, () => { premiere = false; }); } // la première visite voit la maison se construire
   etat.coupeVue = true; photoVue = () => ({ pas: lect.pas() });
-  zone.addEventListener("click", e => { const id = sousDoigt($("svg", zone), e, x => x.e && +x.e.slice(1) <= lect.pas() && x.e); if (id) { arreterLecture(); lect.aller(+id.slice(1)); } });
-  const viser = id => { fig.classList.toggle("focus", !!id); $$(".et", zone).forEach(g => g.classList.toggle("vise", g.dataset.etape === id)); };
+  zone.addEventListener("click", e => { const p = maison.sous(e); if (p) { arreterLecture(); lect.aller(Math.min(p.e, lect.pas())); } });
+  const viser = id => maison.eclairer(id && piecesOu(p => p.e === +id.slice(1)));
   if (pointeurFin.matches) for (const a of $$(".ligne-etape", main)) { a.addEventListener("pointerenter", () => viser(a.dataset.etape)); a.addEventListener("pointerleave", () => viser(null)); }
 }
 
 /* Une fiche dans une liste : son dessin, son nom, une ligne. Dessous : ce qu'elle contient pour un matériau, son étape hors de l'étape, ses points sinon */
-function carteFiche(f, { avecEtape = false, attr = "", niveau = "h3", titre = esc(f.titre) } = {}) {
+function carteFiche(f, { avecEtape = false, attr = "", niveau = "h3", titre = esc(f.titre), dessin } = {}) {
   const x = fichesEnOrdre()[rangDe(f.id)];
   return `<a class="carte" href="#${brut(f.id)}"${attr}><span class="vignette" aria-hidden="true" data-vignette="${brut(f.id)}"></span>
-    <span class="texte"><${niveau} class="h3">${titre}</${niveau}>${x.etape.lot || avecEtape ? `<span class="meta">${x.etape.lot ? esc(f.element).replace(/-(?=[A-Z]\d)/g, "-\u2060") : `Étape ${x.etape.n}`}</span>` : ""}</span></a>`;
+    <span class="texte"><${niveau} class="h3">${titre}</${niveau}>${x.etape.lot || avecEtape ? `<span class="meta">${x.etape.lot ? esc(f.element).replace(/-(?=[A-Z]\d)/g, "-\u2060") : `Étape ${x.etape.n}`}${dessin ? ` · ${dessin}` : ""}</span>` : ""}</span></a>`;
 }
 
-function dessinerVignette(el) { if (el.childElementCount || !G.vignettes) return false; const f = ficheMeta(el.dataset.vignette).fiche, sp = { titre: f.titre, ...G.vignettes[f.id] }; el.innerHTML = R.dessin(sp, { mini: true, titre: false, k: sp.view[2] / 104 }); return true; }
+function dessinerVignette(el) { if (el.childElementCount || !G.vignettes) return false; const f = ficheMeta(el.dataset.vignette).fiche, sp = { titre: f.titre, ...G.vignettes[f.id] }; el.innerHTML = sp.r ? R.vignette(sp) : R.dessin(sp, { mini: true, titre: false, k: sp.view[2] / 104 }); return true; }
 /* Les vignettes se dessinent à l'approche de l'écran, une par image : la place est déjà réservée, la pastille d'onglet garde son élan */
 let finVignettes = null;
 function poserVignettes(racine) {
@@ -805,10 +832,9 @@ function vueEtape(main, e) {
   </div>
   <nav class="nav-etapes" aria-label="Étapes voisines">${prec ? `<a href="#${prec.id.toLowerCase()}"><span class="petit">${ico("prec", "debut")}Étape ${prec.n}</span>${esc(prec.titre)}</a>` : "<span></span>"}${suiv ? `<a class="suivante" href="#${suiv.id.toLowerCase()}"><span class="petit">Étape ${suiv.n}${ico("suiv", "fin")}</span>${esc(suiv.titre)}</a>` : "<span></span>"}</nav>`;
   poserVignettes(main);
-  const figE = $("#coupe-etape"); figE.classList.add("focus");
-  const { zone: zoneE } = peindreCoupe(figE, e.n, z => $$(".et", z).forEach(g => g.classList.toggle("vise", g.dataset.etape === e.id)));
+  const figE = $("#coupe-etape"), maison = peindreMaison(figE, e.n, { apres: () => allumer($("svg", figE), piecesOu(p => p.e === e.n)) });
   repos(() => chargerEtape(e.id).catch(() => {})); // ses fiches s'ouvriront sans attendre
-  zoneE.addEventListener("click", ev => { const id = sousDoigt($("svg", zoneE), ev, x => x.e); if (id && id !== e.id) location.hash = id.toLowerCase(); });
+  maison.zone.addEventListener("click", ev => { const p = maison.sous(ev); if (p && p.e !== e.n) location.hash = G.etapes[p.e - 1].id.toLowerCase(); });
   majCompteurs();
 }
 
@@ -827,8 +853,8 @@ function vueFiche(main, id) {
 
 const htmlDarija = l => `<h3 class="sous-titre">En darija</h3><ul class="vocab">${l.map(m => `<li><button type="button" class="parle" data-claims="${m.id}"><span>${esc(m.fr)}</span> ${m.ar ? motAr(m) : motLa(m)}${m.un ? `<span class="seul" aria-hidden="true">?</span><span class="vh">, à confirmer</span>` : ""}</button></li>`).join("")}</ul>`;
 function dessinerFiche(main, meta, d) {
-  const f = d.fiches.find(x => x.id === meta.fiche.id), sp = d.dessins[f.dessin], N = (sp.steps || []).length, rang = rangDe(f.id), ici = fichesEnOrdre()[rang], { num } = ici, voisin = d => { const x = fichesEnOrdre()[rang + d]; return x && !x.etape.lot === !meta.etape.lot ? x : null; }, avant = voisin(-1), apres = voisin(1);
-  const arrets = f.arrets.map(a => ({ ...a, fiche: f, etape: meta.etape, reperes: (sp.callouts || []).filter(c => c.check === a.id).map(c => c.n) })), ids = f.arrets.map(a => a.id).join(" ");
+  const f = d.fiches.find(x => x.id === meta.fiche.id), D = PLANCHES[f.id], sp = D ? {} : d.dessins[f.dessin], titres = D ? f.planche.pas : (sp.steps || []).map(s => s.titre), N = titres.length, noms = D ? vuesDe(D) : [], rang = rangDe(f.id), ici = fichesEnOrdre()[rang], { num } = ici, voisin = d => { const x = fichesEnOrdre()[rang + d]; return x && !x.etape.lot === !meta.etape.lot ? x : null; }, avant = voisin(-1), apres = voisin(1);
+  const arrets = f.arrets.map(a => ({ ...a, fiche: f, etape: meta.etape, ...(D ? { pieces: Object.entries(D.pieces).filter(([id, p]) => p.check === a.id && noms.some(v => D.vues[v].n.some(n => n[0] === id))) } : { reperes: (sp.callouts || []).filter(c => c.check === a.id).map(c => c.n) }) })), ids = f.arrets.map(a => a.id).join(" ");
   const st = meta.fiche.statuts, resume = ORDRE_ST.filter(s => st[s]).map(s => `<span class="puce st-${s}">${NIVEAU[s]} <span class="n">${st[s]}</span></span>`).join("");
   const fj = f.fauxJuste, voisine = (x, cote) => x ? `<a class="${cote}" href="#${x.fiche.id}"><span class="petit">${cote === "suivante" ? `Fiche ${x.rang}${ico("suiv", "fin")}` : `${ico("prec", "debut")}Fiche ${x.rang}`}</span>${esc(x.fiche.titre)}${x.etape !== meta.etape ? `<span class="petit etape-voisine">${esc(ouFiche(x))}</span>` : ""}</a>` : "<span></span>";
   const mots = f.vocab?.length || f.darija?.length;
@@ -836,10 +862,11 @@ function dessinerFiche(main, meta, d) {
     ${tete({ titre: esc(f.titre), dit: ditFiche(ici), note: htmlPourquoi(f.pourquoi), reste: avecSources() ? `<div class="puces" aria-label="Statut des valeurs de la fiche">${resume}</div>` : "" })}
     <div class="col-dessin">
       <figure class="planche feuillet" id="planche">
-        <div class="zone-dessin feuille" id="zone-dessin"></div>
+        ${noms.length > 1 ? `<div class="segment vues" role="group" aria-label="Vue"><span class="pilule" aria-hidden="true"></span>${noms.map(v => `<button type="button" aria-pressed="false" data-dessin="${v}">${esc(D.vues[v].t)}</button>`).join("")}</div>` : ""}
+        <div class="zone-dessin feuille${D ? " du-modele" : ""}" id="zone-dessin"></div>
         ${N > 1 ? htmlLecteur(N, "Lire la séquence") : ""}
         ${sp.callouts?.length ? `<ul class="reperes">${sp.callouts.map(a => `<li><button type="button" data-n="${a.n}" data-check="${brut(a.check)}"><span class="pastille">${a.n}</span><span class="nom-repere">${esc(a.texte)}</span></button></li>`).join("")}</ul>` : ""}
-        ${legende(piedDessin(sp), N < 2)}
+        ${legende(D ? piedPlanche(D) : piedDessin(sp), N < 2)}
       </figure>
     </div>
     <div class="col-texte">
@@ -848,8 +875,8 @@ function dessinerFiche(main, meta, d) {
         <div class="fini" data-tout-vise="${brut(ids)}" hidden>${ico("coche")}<p>Tous les points de cette fiche sont visés.</p></div></section>
       ${fj ? `<section class="section fj"><h2>Faux ou juste</h2><p>${esc(fj.t)}${avecSources() ? "" : ` ${puces(fj.c)}`}</p>${avecSources() ? `<div class="puces">${puces(fj.c)}</div>` : ""}
         <div class="segment" role="group" aria-label="Afficher"><span class="pilule" aria-hidden="true"></span><button type="button" aria-pressed="true" data-vue="faux">Faux</button><button type="button" aria-pressed="false" data-vue="juste">Juste</button></div>
-        <div class="scene"><figure class="planche feuillet" data-cote="faux"><div class="zone-dessin feuille"></div><figcaption class="verdict faux">${ico("faux")}${esc(d.dessins[fj.faux].titre)}</figcaption></figure>
-          <figure class="planche feuillet cache" data-cote="juste"><div class="zone-dessin feuille"></div><figcaption class="verdict juste">${ico("juste")}${esc(d.dessins[fj.juste].titre)}</figcaption></figure></div></section>` : ""}
+        <div class="scene"><figure class="planche feuillet" data-cote="faux"><div class="zone-dessin feuille"></div><figcaption class="verdict faux">${ico("faux")}${esc(D ? f.planche.faux : d.dessins[fj.faux].titre)}</figcaption></figure>
+          <figure class="planche feuillet cache" data-cote="juste"><div class="zone-dessin feuille"></div><figcaption class="verdict juste">${ico("juste")}${esc(D ? f.planche.juste : d.dessins[fj.juste].titre)}</figcaption></figure></div></section>` : ""}
       <section class="section"><h2>Règles</h2><p class="petit consigne">Touchez une règle pour voir d’où elle vient.</p><ol class="regles">${f.regles.map(r => `<li class="ligne-regle"><button class="txt" type="button" data-claims="${brut(r.c.join(" "))}"${r.conflit ? ` data-conflit="${brut(r.conflit)}"` : ""}>${esc(r.t)}</button><span class="puces">${puceRegle(r)}</span></li>`).join("")}</ol>${!avecSources() && f.regles.some(r => r.conflit || r.doute) ? `<p class="petit cle-doute"><span class="doute fixe" aria-hidden="true">?</span><span>À vérifier avant de s’en servir. <span class="ecran">Touchez pour comprendre.</span></span></p>` : ""}</section>
       ${mots ? `<details class="resume"><summary><h2>Vocabulaire</h2>${ico("bas", "fin")}</summary><div class="dans">${f.vocab?.length ? `<ul class="vocab">${f.vocab.map(v => `<li><button type="button" data-terme="${brut(v.t)}" data-def="${brut(v.def)}" data-c="${brut(v.c)}">${esc(v.t)}</button></li>`).join("")}</ul>` : ""}${f.darija?.length ? htmlDarija(f.darija) : ""}</div></details>` : ""}
       ${avecSources() ? `<section class="section"><div class="resume-sources"><span>${f.claims.length} valeurs et règles sourcées</span><button class="btn" type="button" data-claims="${brut(f.claims.join(" "))}" data-titre="Sources de la fiche">Voir les sources</button></div></section>` : ""}
@@ -859,13 +886,20 @@ function dessinerFiche(main, meta, d) {
     </div></article>`;
 
   // Le dessin est monté une fois ; la réglette le fait avancer
-  const zone = $("#zone-dessin"), plancheEl = $("#planche"); let valeur = memo?.pas || N || Infinity, avancer = null, actif = null;
-  const dessiner = () => { dessinerDans(zone, sp, { actif, marges: true }); avancer = window.Planche.monter($("svg", zone)); avancer(valeur); };
+  const zone = $("#zone-dessin"), plancheEl = $("#planche"); let valeur = memo?.pas || N || Infinity, avancer = null, actif = null, vue = noms.includes(memo?.vue) ? memo.vue : noms[0], allumees = null;
+  const dessiner = () => { if (D) { dessinerVue(zone, D, vue, { titre: f.titre }); allumer($("svg", zone), allumees); } else dessinerDans(zone, sp, { actif, marges: true }); avancer = window.Planche.monter($("svg", zone)); avancer(valeur); };
   dessiner(); observerLargeur(zone, dessiner);
-  const lect = N > 1 ? reglette($(".lecteur", plancheEl), { N, depart: Math.min(N, valeur), quoi: "Lire la séquence", titre: p => sp.steps[p - 1].titre, poser: v => { valeur = v; avancer(v); } }) : null;
-  photoVue = () => ({ pas: lect?.pas() });
+  // Le dessin suit l'étape : si elle ne se joue pas dans cette vue, celle où elle se joue s'ouvre. Une vue choisie par le lecteur reste la sienne
+  let choisie = !!memo?.choisie, montee = false; const ouvrirVue = v => { allumees = null; voirVue(v); dessiner(); if (bouge()) zone.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duree("court"), easing: "ease-out" }); };
+  const suivre = p => { if (!montee || choisie || R.change(D, vue, p)) return false; const v = noms.find(n => R.change(D, n, p)); if (v) ouvrirVue(v); return !!v; };
+  const lect = N > 1 ? reglette($(".lecteur", plancheEl), { N, depart: Math.min(N, valeur), quoi: "Lire la séquence", titre: p => titres[p - 1], poser: v => { valeur = v; if (!suivre(Math.ceil(v - 1e-6))) avancer(v); } }) : null;
+  photoVue = () => ({ pas: lect?.pas(), vue, choisie });
+  // Les vues du même modèle : l'étape où l'on est ne change pas
+  const vues = $(".segment.vues", plancheEl), voirVue = (v, anime = true) => { vue = v; for (const b of $$("button", vues)) b.setAttribute("aria-pressed", String(b.dataset.dessin === v)); glisser($(".pilule", vues), $('[aria-pressed="true"]', vues), anime); };
+  if (vues) { voirVue(vue, false); requestAnimationFrame(() => vues.isConnected && glisser($(".pilule", vues), $('[aria-pressed="true"]', vues), false)); for (const b of $$("button", vues)) b.addEventListener("click", () => { choisie = true; if (b.dataset.dessin !== vue) ouvrirVue(b.dataset.dessin); }); }
+  montee = !!vues;
   // En grand : le bouton, un appui sur le papier, ou deux doigts
-  const agrandir = () => ouvrirGrande({ sp, valeur, depuis: zone, titre: f.titre, num, bouton: $("[data-agrandir]", plancheEl) }), poses = new Set();
+  const agrandir = () => ouvrirGrande({ sp, D, vue, valeur, depuis: zone, titre: f.titre, num, bouton: $("[data-agrandir]", plancheEl) }), poses = new Set();
   $("[data-agrandir]", plancheEl).addEventListener("click", agrandir);
   zone.addEventListener("pointerdown", e => { if (e.pointerType !== "touch") return; poses.add(e.pointerId); if (poses.size === 2) { poses.clear(); agrandir(); } });
   for (const ev of ["pointerup", "pointercancel", "pointerleave"]) zone.addEventListener(ev, e => poses.delete(e.pointerId));
@@ -876,11 +910,23 @@ function dessinerFiche(main, meta, d) {
     el.scrollIntoView({ behavior: bouge() ? "smooth" : "auto", block: "center" });
     eclairer(el);
   };
-  zone.addEventListener("click", e => { const g = e.target.closest(".appel"); if (g) { const c = sp.callouts.find(x => x.n === +g.dataset.n); allerArret(c.n, c.check); } else if (!e.target.closest(".cote")) agrandir(); });
+  const allume = ids => { allumees = ids; allumer($("svg", zone), ids); };
+  if (D) zone.addEventListener("click", e => {
+    if (e.target.closest(".cote")) return; const r = toucherPiece(zone, D, e, arrets, allume); if (!r) return allumees ? allume(null) : agrandir(); const { c, a } = r;
+    $("[data-vers-arret]", c)?.addEventListener("click", () => { fermerFlottant(true); const el = $("#arret-" + CSS.escape(a.id)); el.scrollIntoView({ behavior: bouge() ? "smooth" : "auto", block: "center" }); eclairer(el); $(".maintenir", el)?.focus({ preventScroll: true }); });
+  });
+  // Du point d'arrêt à ses pièces : la vue qui les nomme toutes, à l'étape où elles sont en place
+  if (D) montrerPieces = (ids, saut) => {
+    if (!plancheEl.isConnected) return; arreterLecture(); const la = v => D.vues[v].n.filter(n => ids.includes(n[0])), v = la(vue).length === ids.length ? vue : [...noms].sort((x, y) => la(y).length - la(x).length)[0], pas = Math.max(...la(v).map(n => n[1]));
+    if (v !== vue) { voirVue(v); dessiner(); } if (lect && lect.pas() < pas) { const avant = choisie; choisie = true; lect.aller(pas, true, () => { choisie = avant; }); } allume(ids); // en route, une étape qui ne change rien ici n'ouvre pas une autre vue
+    plancheEl.scrollIntoView({ behavior: saut && bouge() ? "smooth" : "auto", block: "start" });
+  };
+  if (D) main.addEventListener("click", e => { const b = e.target.closest("[data-vers-pieces]"); if (b) montrerPieces?.(b.dataset.versPieces.split(" "), true); }, { signal: vie.signal });
+  if (!D) zone.addEventListener("click", e => { const g = e.target.closest(".appel"); if (g) { const c = sp.callouts.find(x => x.n === +g.dataset.n); allerArret(c.n, c.check); } else if (!e.target.closest(".cote")) agrandir(); });
   for (const b of $$(".reperes button", plancheEl)) b.addEventListener("click", () => allerArret(+b.dataset.n, b.dataset.check));
   // Et retour : le repère de la carte ramène au dessin
   main.addEventListener("click", e => {
-    const b = e.target.closest("[data-vers-repere]"); if (!b || !plancheEl.isConnected) return;
+    const b = e.target.closest("[data-vers-repere]"); if (D || !b || !plancheEl.isConnected) return;
     const n = +b.dataset.versRepere, c = sp.callouts.find(x => x.n === n); arreterLecture();
     if (lect && lect.pas() < (c.step || 1)) lect.aller(c.step);
     actif = n; $$(".appel", zone).forEach(g => g.classList.toggle("on", +g.dataset.n === n)); $$(".reperes button").forEach(x => x.classList.toggle("on", +x.dataset.n === n));
@@ -891,7 +937,7 @@ function dessinerFiche(main, meta, d) {
   // Faux / juste : l'image qui arrive passe au-dessus de l'ancienne, restée opaque
   if (fj) {
     const sec = $(".fj", main), figs = { faux: $('[data-cote="faux"]', sec), juste: $('[data-cote="juste"]', sec) };
-    const peindre = () => { for (const k of ["faux", "juste"]) dessinerDans($(".zone-dessin", figs[k]), d.dessins[fj[k]], {}); };
+    const peindreUn = k => D ? dessinerVue($(".zone-dessin", figs[k]), D, k, { titre: f.planche[k] }) : dessinerDans($(".zone-dessin", figs[k]), d.dessins[fj[k]], {}), peindre = () => { for (const k of ["faux", "juste"]) peindreUn(k); };
     peindre(); observerLargeur($(".zone-dessin", figs.juste), peindre);
     const seg = $(".segment", sec), pil = $(".pilule", seg);
     requestAnimationFrame(() => glisser(pil, $('[aria-pressed="true"]', seg), false));
@@ -904,7 +950,7 @@ function dessinerFiche(main, meta, d) {
       const mot = $(".verdict", sort), fin = () => { sort.classList.add("cache"); mot.style.visibility = ""; entre.style.zIndex = ""; sort.style.zIndex = ""; };
       mot.style.visibility = "hidden"; // deux phrases l'une sur l'autre ne se lisent pas : celle-ci laisse sa place d'un coup, seul le dessin se fond
       if (bouge()) $(".zone-dessin", entre).animate([{ opacity: 0 }, { opacity: 1 }], { duration: duree("court"), easing: "ease-out" }).finished.then(fin, fin); else fin();
-      if (v === "faux") dessinerDans($(".zone-dessin", entre), d.dessins[fj.faux], {});
+      if (v === "faux") peindreUn("faux");
     });
   }
   for (const b of $$(".vocab button[data-terme]", main)) b.addEventListener("click", e => {
@@ -962,10 +1008,10 @@ function versRgb(c) {
 function svgPourPdf(sp, k) {
   const boite = document.createElement("div"); boite.className = "papier-clair"; boite.setAttribute("aria-hidden", "true");
   boite.style.cssText = "position:fixed;left:-10000px;top:0;width:720px";
-  boite.innerHTML = R.dessin(sp, { claims: G.claims, k, titre: false, trame: 72 / 25.4 }); // svg2pdf oublie de passer les hachures de mm en points
+  boite.innerHTML = typeof sp === "string" ? sp : R.dessin(sp, { claims: G.claims, k, titre: false, trame: 72 / 25.4 }); // svg2pdf oublie de passer les hachures de mm en points
   document.body.append(boite);
   const svg = $("svg", boite);
-  $$(".zone, title, .halo-pastille", svg).forEach(x => x.remove());
+  $$(".zone, title, .halo-pastille, .t3", svg).forEach(x => x.remove()); // l'ombre portée reste à l'écran
   const props = ["fill", "stroke", "stroke-width", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "opacity", "font-size", "font-weight", "text-anchor"];
   const blanc = versRgb(getComputedStyle(boite).getPropertyValue("--surface").trim()).rgb;
   const els = $$("*", svg).map(el => [el, getComputedStyle(el)]).map(([el, cs]) => [el, Object.fromEntries(props.map(p => [p, cs.getPropertyValue(p)])), /^stroke/.test(cs.getPropertyValue("paint-order"))]);
@@ -982,6 +1028,10 @@ function svgPourPdf(sp, k) {
       if (halo) { // un PDF n'a pas de halo : un blanc à la taille du mot, mesuré avec les lettres du PDF, l'isole des traits qui passent dessous
         toile.font = `${+v["font-weight"] >= 600 ? 600 : 400} 100px "IBM Plex Sans"`; const c = parseFloat(v["font-size"]), l = toile.measureText(el.textContent).width * c / 100, x = el.getAttribute("x") - ({ middle: l / 2, end: l }[v["text-anchor"]] || 0);
         el.setAttribute("stroke", "none"); el.insertAdjacentHTML("beforebegin", `<rect x="${x - .1 * c}" y="${el.getAttribute("y") - .78 * c}" width="${l + .2 * c}" height="${c}" fill="${blanc}"/>`); } }
+    // svg2pdf cale un mot à droite ou au centre avec une police qu'il n'a pas : on calcule nous-mêmes où chaque ligne commence
+    if (el.tagName === "text") { const gras = +v["font-weight"] >= 600 ? 600 : 400, c = parseFloat(v["font-size"]), caler = (n, x, ancre, txt) => { toile.font = `${gras} 100px "IBM Plex Sans"`; const l = toile.measureText(txt).width * c / 100; n.setAttribute("x", (x - ({ middle: l / 2, end: l }[ancre] || 0)).toFixed(2)); n.setAttribute("text-anchor", "start"); }, lignes = $$("tspan", el);
+      if (!lignes.length) { if (el.hasAttribute("x")) caler(el, +el.getAttribute("x"), v["text-anchor"], el.textContent); }
+      else { for (const s of lignes) { const n = el.cloneNode(false), txt = s.textContent.trim(); n.textContent = txt; n.setAttribute("y", s.getAttribute("y")); caler(n, +s.getAttribute("x"), s.getAttribute("text-anchor"), txt); for (const p of ["class", "style"]) n.removeAttribute(p); el.before(n); } el.remove(); } }
     el.removeAttribute("class"); el.removeAttribute("style"); el.removeAttribute("pathLength");
   }
   svg.removeAttribute("style");
@@ -992,17 +1042,18 @@ async function genererA4(ficheId, prog = () => {}) {
   for (const s of LIBS) await chargerScript(s);
   if (!window.jspdf) throw new Error("outils");
   prog(0.3, "Polices");
-  const meta = ficheMeta(ficheId); if (avecSources()) await chargerPreuvesDe(meta.etape.id); const d = await chargerEtape(meta.etape.id), f = d.fiches.find(x => x.id === ficheId), sp = d.dessins[f.dessin];
+  const meta = ficheMeta(ficheId); if (avecSources()) await chargerPreuvesDe(meta.etape.id); const d = await chargerEtape(meta.etape.id), f = d.fiches.find(x => x.id === ficheId), sp = d.dessins[f.dessin]; if (meta.fiche.planche) await chargerPlanche(ficheId);
   const papier = document.createElement("div"); papier.className = "papier-clair"; document.body.append(papier);
   const cs = getComputedStyle(papier), C = n => versRgb(cs.getPropertyValue("--" + n).trim()).t;
   const COUL = { encre: C("encre"), encre2: C("encre2"), gris: C("gris"), rouge: C("rouge"), vert: C("vert"), ligne: C("ligne"), bleu: C("bleu") }; papier.remove();
   let doc, y;
-  let facteur;
-  for (facteur of [1, 0.92, 0.85, 0.78]) {
+  let facteur, serre;
+  for ([facteur, serre] of [[1, 0], [1, 96], [1, 76], [0.92, 76], [0.85, 76], [0.78, 76]]) { // avant de réduire les lettres, on réduit les dessins : serre est leur hauteur permise, en mm
+    if (serre && facteur === 1 && !meta.fiche.planche) continue;
     doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", compress: true });
     await polices(doc);
     prog(0.5, "Dessin");
-    y = await mettreEnPage(doc, meta, f, sp, COUL, facteur, d.dessins);
+    y = await mettreEnPage(doc, meta, f, sp, COUL, facteur, d.dessins, serre);
     if (y <= BAS_A4) break;
   }
   prog(0.85, "Mise en page");
@@ -1026,7 +1077,7 @@ async function cartoucheA4(doc, meta, f, COUL, avis, suite) {
   ["Chantier", "Date", "Visa"].forEach((t, i) => ecrit(t, xs[3 + i] + 2, h + 1.6, 7, COUL.encre2));
 }
 let FJ_A4 = false;
-async function mettreEnPage(doc, meta, f, sp, COUL, fx, dessins) {
+async function mettreEnPage(doc, meta, f, sp, COUL, fx, dessins, serre) {
   const M = 14, L = 210 - 2 * M, NIV = NIVEAU;
   const ecrire = (txt, x, yy, { taille = 9.5, gras = false, mono = false, coul = COUL.encre, larg = L } = {}) => {
     doc.setFont(mono ? "PlexMono" : "Plex", gras ? "bold" : "normal"); doc.setFontSize(taille * fx); doc.setTextColor(...coul);
@@ -1035,16 +1086,26 @@ async function mettreEnPage(doc, meta, f, sp, COUL, fx, dessins) {
   let y = M;
   y = ecrire(f.titre, M, y, { taille: 17, gras: true }) + .6; doc.setDrawColor(...COUL.encre); doc.setLineWidth(.8); doc.line(M, y, M + L, y); y += 3.4; // le titre posé sur le trait de sol
   y = ecrire(f.pourquoi.t + (!avecSources() && f.pourquoi.doute ? "  (?)" : ""), M, y, { taille: 9.5, coul: COUL.encre2 }) + 2;
-  const poser = async (spec, x, yy, larg, k) => { const { svg, fin } = svgPourPdf(spec, k), vb = svg.getAttribute("viewBox").split(" ").map(Number), h = larg * vb[3] / vb[2];
+  const poser = async (spec, x, yy, larg, k, vue) => { const { svg, fin } = svgPourPdf(spec, k); window.GuideTest.surDessin?.(svg, vue); const vb = svg.getAttribute("viewBox").split(" ").map(Number), h = larg * vb[3] / vb[2];
     try { if (doc.svg) await doc.svg(svg, { x, y: yy, width: larg, height: h }); else await window.svg2pdf.svg2pdf(svg, doc, { x, y: yy, width: larg, height: h }); } finally { fin(); } return h; };
-  // Dessin à gauche, repères à droite
+  // Une vue du modèle : larg mm de papier, à une échelle normalisée (1:5, 1:10, 1:20…). Rend sa hauteur et son échelle
+  const D = PLANCHES[f.id], PX = 4.25 / fx, poserVue = async (vue, x, yy, larg, haut) => { const o = { claims: G.claims, largeur: larg * PX, hmax: haut * PX, trame: 72 / 25.4, lettres: lettresPdf, fige: true }, paire = vue === "faux" || vue === "juste", z = R.placer(D, vue, o.largeur, { ...o, normes: paire ? 0 : PX });
+    return { h: await poser(R.planche(D, vue, { ...o, pose: z, titre: false }), x, yy, larg, undefined, vue), n: z.norme }; };
+  if (D) { // les vues côte à côte, leur échelle dessous. La feuille se partage là où les deux vues sont les plus grandes
+    const vues = vuesDe(D), e = 6, libre = L - e * (vues.length - 1), haut = (serre || (vues.length === 1 ? 156 : 96)) * fx, o = { claims: G.claims, lettres: lettresPdf, normes: PX, hmax: haut * PX }; // une vue seule prend plus de hauteur
+    const parts = vues.length === 2 ? (serre ? [.5] : [.5, .58, .42, .63, .37]).map(a => [a, 1 - a]) : vues.length === 3 ? [[1 / 3, 1 / 3, 1 / 3], ...[.36, .4].flatMap(a => [0, 1, 2].map(i => vues.map((_, j) => i === j ? a : (1 - a) / 2)))] : [vues.map(() => 1 / vues.length)], prix = p => vues.reduce((n, v, i) => { const z = R.placer(D, v, libre * p[i] * PX, o); return n + Math.log(z.k * PX / D.vues[v].u) + (z.manque + z.serre) * 9 + (z.gene >= 600 ? z.gene / 300 : 0) + (z.norme ? 0 : .3) + (z.dl > z.L ? 9 : 0); }, 0);
+    const part = parts.map(p => [prix(p), p]).reduce((a, b) => b[0] < a[0] - .01 ? b : a)[1], xs = vues.map((_, i) => M + part.slice(0, i).reduce((n, a) => n + a * libre + e, 0)), r = [];
+    for (const [i, v] of vues.entries()) r.push(await poserVue(v, xs[i], y, libre * part[i], haut)); y += Math.max(...r.map(x => x.h)) + 1.5;
+    y = Math.max(...vues.map((v, i) => ecrire(D.schema || !r[i].n ? D.vues[v].t : `${D.vues[v].t}, échelle 1:${r[i].n}${D.vues[v].iso ? " sur les trois axes" : ""}`, xs[i], y, { taille: 8.5, larg: libre * part[i] }))) + .6;
+    y = ecrire(piedPlanche(D).replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&"), M, y, { taille: 7.5, coul: COUL.encre2 }) + 4;
+  } else { // Dessin à gauche, repères à droite
   const lD = 108 * fx, hD = await poser(sp, M, y, lD, 0.62);
   let yR = y + 1;
   const xR = M + lD + 6, lR = L - lD - 6;
   yR = ecrire("Repères", xR, yR, { taille: 10, gras: true, larg: lR }) + 1;
   for (const a of sp.callouts || []) yR = ecrire(`${a.n}  ${a.texte}`, xR, yR, { taille: 9, larg: lR }) + 0.6;
   yR = ecrire(piedDessin(sp).replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&"), xR, yR + 2, { taille: 7.5, coul: COUL.encre2, larg: lR });
-  y = Math.max(y + hD, yR) + 5;
+  y = Math.max(y + hD, yR) + 5; }
   // Lequel ? : deux colonnes, ce qu'on prend en gras à côté de l'endroit
   if (f.choix?.length) { y = ecrire("Lequel\u00a0?", M, y, { taille: 11, gras: true }) + 1; const lO = 52;
     for (const x of f.choix) { const a = ecrire(x.ou, M, y, { taille: 9, coul: COUL.encre2, larg: lO }), b = ecrire(x.prendre + (!avecSources() && x.doute ? "  (?)" : ""), M + lO + 4, y, { taille: 9, gras: true, larg: L - lO - 4 }), c = x.pourquoi ? ecrire(x.pourquoi, M + lO + 4, b, { taille: 8.5, coul: COUL.encre2, larg: L - lO - 4 }) : b; y = Math.max(a, c) + .9; }
@@ -1069,7 +1130,12 @@ async function mettreEnPage(doc, meta, f, sp, COUL, fx, dessins) {
   }
   // Faux et juste côte à côte, seulement si la place reste : la fiche tient toujours sur une page
   const fj = f.fauxJuste, hFj = l => l * 124 / 180; FJ_A4 = false;
-  if (fj && !avecSources() && fx === 1 && y + 17 + hFj(58) <= BAS_A4 - 2) {
+  const lF = (L - 6) / 2, hF = Math.min(62, BAS_A4 - 2 - y - 9 - 8), lisible = v => !R.placer(D, v, lF * PX, { claims: G.claims, hmax: hF * PX, lettres: lettresPdf }).serre; // une paire trop petite pour ses mots ne s'imprime pas
+  if (fj && D && !avecSources() && fx === 1 && hF >= 34 && lisible("faux") && lisible("juste")) {
+    FJ_A4 = true; const x2 = M + lF + 6; y = ecrire("Faux ou juste", M, y + 3, { taille: 11, gras: true }) + 2;
+    const a = await poserVue("faux", M, y, lF, hF), b = await poserVue("juste", x2, y, lF, hF); y += Math.max(a.h, b.h) + 1.5;
+    y = Math.max(ecrire(f.planche.faux, M, y, { taille: 9, gras: true, coul: COUL.rouge, larg: lF }), ecrire(f.planche.juste, x2, y, { taille: 9, gras: true, coul: COUL.vert, larg: lF }));
+  } else if (fj && !D && !avecSources() && fx === 1 && y + 17 + hFj(58) <= BAS_A4 - 2) {
     FJ_A4 = true; const lF = Math.min(88, (BAS_A4 - 2 - y - 17) * 180 / 124), x2 = M + lF + 6;
     y = ecrire("Faux ou juste", M, y + 3, { taille: 11, gras: true }) + 2;
     for (const [nom, x] of [[fj.faux, M], [fj.juste, x2]]) { await poser(dessins[nom], x, y, lF, 0.5); doc.setDrawColor(...COUL.ligne); doc.setLineWidth(0.2); doc.rect(x, y, lF, hFj(lF)); }
@@ -1090,7 +1156,7 @@ async function mettreEnPage(doc, meta, f, sp, COUL, fx, dessins) {
   await cartoucheA4(doc, meta, f, COUL, pied, suite ? "Sources de la fiche" : "");
   return Math.max(bas, yG, yD);
 }
-window.GuideTest = { a4: id => genererA4(id), dessinA4: svgPourPdf, tout: () => chargerValeurs().then(() => indexPret() && true) };
+window.GuideTest = { a4: id => genererA4(id), dessinA4: svgPourPdf, vueA4: async (id, vue, larg) => { const D = await chargerPlanche(id), h = larg * 4.25; return svgPourPdf(R.planche(D, vue, { claims: G.claims, largeur: h, hmax: 96 * 4.25, trame: 72 / 25.4, lettres: lettresPdf, fige: true, titre: false }), 1); }, tout: () => chargerValeurs().then(() => indexPret() && true) };
 // Hors de Claude, le guide est un site ordinaire : le navigateur enregistre lui-même le fichier
 const enregistrerSurLeWeb = { web: true, save({ filename, data }) {
   const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(data), download: filename }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } };
@@ -1102,7 +1168,7 @@ async function brancherDownloads() {
 
 /* ---------- Atlas : la maison, puis ses dix ouvrages ----------
    Toucher une partie ouvre son ouvrage dans la liste ; ouvrir un ouvrage allume sa partie. Un seul chemin, pas deux listes des mêmes noms. */
-const ouvrageDe = x => x.o || (x.e ? G.familles.find(f => f.coupe.includes(x.e))?.id || "" : "terrain"), nbFiches = n => `${n} fiche${n > 1 ? "s" : ""}`;
+const nbFiches = n => `${n} fiche${n > 1 ? "s" : ""}`;
 const htmlPli = ({ id, nom, dit, corps, classe = "cartes" }) => `<section class="pli" id="${id}"><h2><button type="button" aria-expanded="false" aria-controls="dans-${id}"><span class="nom">${nom}</span><span class="petit">${dit}</span>${ico("bas", "fin")}</button></h2><div class="${classe}" id="dans-${id}" hidden>${corps}</div></section>`;
 function vueAtlas(main) {
   majHaut(); const tout = fichesEnOrdre(), prevues = PHASES().map(p => [p, G.etapes.filter(e => e.phase === p).flatMap(e => e.prevues).length]).filter(x => x[1]);
@@ -1111,12 +1177,12 @@ function vueAtlas(main) {
     <div class="atlas-fiches"><div id="grille-atlas">${G.familles.map(x => htmlPli({ id: "famille-" + x.id, nom: esc(x.nom), dit: nbFiches(x.fiches.length), corps: x.fiches.map(id => carteFiche(tout[rangDe(id)].fiche, { avecEtape: true })).join("") })).join("")}</div>
       ${prevues.length ? `<section class="section"><h2>En préparation</h2><ul class="compte-prevu">${prevues.map(([p, n]) => `<li><span>${esc(p)}</span><span class="nb">${nbFiches(n)}</span></li>`).join("")}</ul></section>` : ""}</div></div>`;
   const fig = $("#coupe-atlas"), grille = $("#grille-atlas"), ouvert = () => $('.pli:has([aria-expanded="true"])', grille)?.id.slice(8) || "";
-  const viser = id => { fig.classList.toggle("focus", !!id); for (const g of $$(".et", fig)) g.classList.toggle("vise", g.dataset.ouvrage === id); };
-  const { zone } = peindreCoupe(fig, G.etapes.length, () => viser(ouvert()), { ouvrage: ouvrageDe }), plis = brancherPlis(grille, () => viser(ouvert()));
+  const viser = id => allumer($("svg", fig), id && piecesOu(p => p.o === id));
+  const maison = peindreMaison(fig, G.etapes.length, { apres: () => viser(ouvert()), noms: false }), zone = maison.zone, plis = brancherPlis(grille, () => viser(ouvert()));
   const choisir = id => { const s = document.getElementById("famille-" + id); if (!s) return; plis.ouvrir(s, true); viser(id); const x = G.familles.find(y => y.id === id); annoncer(`${x.nom} : ${nbFiches(x.fiches.length)}.`); window.Mouvement.entrer($(".cartes", s));
     if (getComputedStyle($(".atlas-grille", main)).gridTemplateColumns.split(" ").length < 2 || s.getBoundingClientRect().top > innerHeight * .7 || s.getBoundingClientRect().top < 0) s.scrollIntoView({ block: "start", behavior: bouge() ? "smooth" : "auto" }); }; // sur un téléphone, la liste est sous la maison : on y va
-  zone.addEventListener("click", e => { const id = sousDoigt($("svg", zone), e, ouvrageDe); if (id) choisir(id); });
-  if (pointeurFin.matches) { zone.addEventListener("pointermove", e => viser(sousDoigt($("svg", zone), e, ouvrageDe) || ouvert())); zone.addEventListener("pointerleave", () => viser(ouvert()));
+  zone.addEventListener("click", e => { const p = maison.sous(e); if (p) choisir(p.o); });
+  if (pointeurFin.matches) { zone.addEventListener("pointermove", e => viser(maison.sous(e)?.o || ouvert())); zone.addEventListener("pointerleave", () => viser(ouvert()));
     for (const s of $$(".pli", grille)) { const b = $("h2 button", s); b.addEventListener("pointerenter", () => viser(s.id.slice(8))); b.addEventListener("pointerleave", () => viser(ouvert())); } }
   brancherInclinaison(grille); poserVignettes(grille); const garde = memo?.pli && document.getElementById(memo.pli); if (garde) { plis.ouvrir(garde, true); viser(ouvert()); }
   if (OUVRAGE_VOULU) { const id = OUVRAGE_VOULU; OUVRAGE_VOULU = null; requestAnimationFrame(() => fig.isConnected && choisir(id)); }
@@ -1396,10 +1462,10 @@ function route(initial) {
   arreterLecture(); fermerGrande(true); fermerFlottant(true); fermerRecherche(false);
   majOnglets(espaceDe(meta && s.origine && !/^e\d\d$/.test(s.origine) ? s.origine : h));
   const changer = () => {
-    nettoyages.forEach(f => f()); nettoyages = []; vie.abort(); vie = new AbortController(); photoVue = vignettesVisibles = null; memo = souvenir;
+    nettoyages.forEach(f => f()); nettoyages = []; vie.abort(); vie = new AbortController(); photoVue = vignettesVisibles = montrerPieces = null; memo = souvenir;
     H.dataset.vue = h === "accueil" ? h : meta || h === "parcours" || !(LISTES[h] || espaceDe(h) === null || outilDe(h) || etapeDe(h)) ? "feuille" : "page";
     poserPapier(); const montree = afficher(main, h); memo = null; dispatchEvent(new CustomEvent("guide:page", { detail: montree })); // écouté par mesure.js, sur le site public seulement
-    if (initial && !souvenir) return; scrollTo(0, souvenir?.y || 0); if (ARRET_VOULU) montrerArret(ARRET_VOULU); ARRET_VOULU = null; vignettesVisibles?.(); if (!initial) main.focus({ preventScroll: true });
+    if (initial && !souvenir) return; scrollTo(0, souvenir?.y || 0); if (ARRET_VOULU) montrerArret(ARRET_VOULU); if (PIECE_VOULUE) montrerPieces?.([PIECE_VOULUE]); ARRET_VOULU = PIECE_VOULUE = null; vignettesVisibles?.(); if (!initial) main.focus({ preventScroll: true });
   };
   const partage = id => { const c = $(`.carte[href="#${CSS.escape(id)}"] .vignette`), b = c?.getBoundingClientRect(); return b && b.bottom > 60 && b.top < innerHeight - 70 ? c : null; };
   const grandDessin = () => { const z = $("#zone-dessin"), b = z?.getBoundingClientRect(); return b && b.bottom > 80 && b.top < innerHeight - 100 ? z : null; };
@@ -1407,11 +1473,11 @@ function route(initial) {
   const maison = [h, avant.h].sort().join() === "accueil,parcours" ? () => { const z = $("#maison") || $("#coupe .zone-dessin"), b = z?.getBoundingClientRect(); return b && b.bottom > 80 && b.top < innerHeight - 100 ? z : null; } : null;
   const passer = () => { if (mien !== tour) return; const ouvre = meta && !ficheMeta(avant.h || ""), rentre = !meta && ficheMeta(avant.h || "") && (connue || sens === "remonter");
     window.Mouvement.passer({ sens: vueSysteme ? "depart" : maison ? "maison" : sens, main, changer, avant: vueSysteme ? null : maison ? maison : ouvre ? () => partage(h) : rentre ? grandDessin : null, apres: maison ? maison : ouvre ? grandDessin : () => partage(avant.h) }); };
-  if (!meta || CACHE[meta.etape.id]) passer();
+  if (!meta || fichePrete(meta)) passer();
   else { // la fiche vit dans le fichier de son étape : la page précédente reste en place, un squelette prend le relais si le réseau traîne
     const enAttente = () => { majHaut(meta.etape.lot ? "Matériaux" : `Étape ${meta.etape.n}`, retourVers(meta.etape)); H.dataset.vue = "feuille"; poserPapier(); poserPied(h); };
     const t = setTimeout(() => { if (mien !== tour) return; enAttente(); main.innerHTML = squeletteFiche(); scrollTo(0, 0); }, 120);
-    chargerEtape(meta.etape.id).then(() => { clearTimeout(t); passer(); }, () => { clearTimeout(t); if (mien !== tour) return; enAttente(); panne(main, "Cette fiche n’a pas pu se charger."); });
+    chargerFiche(meta).then(() => { clearTimeout(t); passer(); }, () => { clearTimeout(t); if (mien !== tour) return; enAttente(); panne(main, "Cette fiche n’a pas pu se charger."); });
   }
   accorder();
 }
@@ -1433,7 +1499,7 @@ function brancherCoque() {
     enRetour = true; addEventListener("popstate", () => { enRetour = false; location.replace(a.hash); }, { once: true }); history.go(1 - n);
   });
   // Doigt posé sur une carte : sa fiche commence à se charger
-  document.addEventListener("pointerdown", e => { const a = e.target.closest?.('a[href^="#e"],a[href^="#m-"]'), m = a && ficheMeta(a.hash.slice(1)); if (m) chargerEtape(m.etape.id).catch(() => {}); }, { passive: true });
+  document.addEventListener("pointerdown", e => { const a = e.target.closest?.('a[href^="#e"],a[href^="#m-"]'), m = a && ficheMeta(a.hash.slice(1)); if (m) chargerFiche(m).catch(() => {}); }, { passive: true });
   // « Filtrer », « Résumé », « Au registre » : le contenu arrive en fondu, comme celui des groupes
   document.addEventListener("click", e => { const d = e.target.closest?.("summary")?.parentElement; if (d && !d.open) requestAnimationFrame(() => { if (d.open) for (const x of d.children) if (x.tagName !== "SUMMARY") window.Mouvement.entrer(x); }); });
   $("#contexte").addEventListener("click", menuEtapes);
@@ -1445,13 +1511,13 @@ function brancherCoque() {
   $("#champ-recherche").addEventListener("input", e => chercher(e.target.value));
   $("#haut").addEventListener("keydown", e => { if (e.key === "Escape") fermerRecherche(true); else if (e.target.id === "champ-recherche") clavierIndex(e); }); addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && FL) fermerFlottant(); });
   const res = $("#resultats"); res.addEventListener("keydown", e => { if (e.key === "Escape") fermerRecherche(true); else clavierIndex(e); });
-  for (const t of ["focusin", "pointerover"]) res.addEventListener(t, e => { if (t === "focusin" || pointeurFin.matches) apercevoir(e.target.closest?.("[data-apercu]")?.dataset.apercu); });
+  for (const t of ["focusin", "pointerover"]) res.addEventListener(t, e => { if (t === "focusin" || pointeurFin.matches) { const a = e.target.closest?.("[data-apercu]")?.dataset; apercevoir(a?.apercu, a?.piece); } });
   res.addEventListener("click", e => { // avant les liens de la page : on note où l'on veut arriver
-    const b = e.target.closest("[data-voir],[data-proche],[data-vers-ouvrage],[data-arret]"); if (!b || e.ctrlKey || e.metaKey) return; const d = b.dataset, la = b.hash && b.hash === location.hash;
+    const b = e.target.closest("[data-voir],[data-proche],[data-vers-ouvrage],[data-arret],[data-piece]"); if (!b || e.ctrlKey || e.metaKey) return; const d = b.dataset, la = b.hash && b.hash === location.hash;
     if (d.voir !== undefined) { const de = GROUPE; GROUPE = d.voir; peindreReponses(); res.scrollTop = 0; const la = $(GROUPE ? "[data-voir]" : `[data-voir="${de}"]`, res); la?.focus({ preventScroll: true }); if (!GROUPE) la?.scrollIntoView({ block: "center" }); }
     else if (d.proche) { const c = $("#champ-recherche"); c.value = d.proche; c.focus(); chercher(c.value); }
     else if (d.versOuvrage) { if (la) choisirOuvrage?.(d.versOuvrage); else OUVRAGE_VOULU = d.versOuvrage; }
-    else if (la) setTimeout(() => montrerArret(d.arret), 0); else ARRET_VOULU = d.arret;
+    else if (la) setTimeout(() => d.piece ? montrerPieces?.([d.piece]) : montrerArret(d.arret), 0); else if (d.piece) PIECE_VOULUE = d.piece; else ARRET_VOULU = d.arret;
   });
   // « / » ou Ctrl+K ouvrent l'index de partout, sans animation
   addEventListener("keydown", e => { const k = e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey) && !e.altKey, barre = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.target.closest?.("input,select,textarea"); if (!k && !barre) return; e.preventDefault(); if (GRANDE) return; fermerFlottant(true); if ($("#haut").classList.contains("cherche")) $("#champ-recherche").select(); else if (H.dataset.vue !== "accueil" && H.dataset.vue !== "charge") ouvrirRecherche(true); });
@@ -1487,7 +1553,7 @@ const policesPretes = Promise.race([charger(["600 1rem Archivo", "400 1rem 'IBM 
 async function demarrer(d) {
   if (d && d.outils) etat.outils = d.outils;
   appliquerReglages();
-  try { const r = await fetch("data/guide.json"); if (!r.ok) throw new Error(String(r.status)); G = await r.json(); }
+  try { const lu = async f => { const r = await fetch("data/" + f); if (!r.ok) throw new Error(String(r.status)); return r.json(); }, [g, m] = await Promise.all([lu("guide.json"), lu("planches/maison.json")]); G = g; G.maison = m; }
   catch (e) { H.dataset.vue = "page"; poserPapier(); panne($("#vue"), "Le guide n’a pas pu se charger.", () => location.reload()); return; }
   await policesPretes;
   G.claims = {}; if (!G.remarque) delete TITRES.remarque; brancherCoque(); if (history.state?.couche) history.replaceState({ ...history.state, couche: 0 }, "");

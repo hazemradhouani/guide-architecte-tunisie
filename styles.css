@@ -1,12 +1,12 @@
 /* Guide de l'architecte en Tunisie, v8, « Mise au net ». Couleurs : uniquement les jetons (jetons.json, injectés à la construction).
    L'espace sépare, la taille classe, les traits restent aux dessins. Sur une page, un trait ne fait que séparer les lignes d'une liste de destinations, et borner les deux barres.
    La page est teintée, la feuille d'un dessin est plus claire : l'œil va d'abord au dessin. Cinq rôles de texte et deux graisses, 400 et 600 ; les distances viennent de --proche, --bloc et --section. */
-:root{color-scheme:light;--page:oklch(95.7% 0.008 250);--surface:oklch(99.2% 0.003 250);--surface2:oklch(91.5% 0.014 250);--ligne:oklch(80% 0.024 250);--encre:oklch(24% 0.04 250);--encre2:oklch(43.5% 0.04 250);--gris:oklch(48.5% 0.03 250);--surBleu:oklch(98.5% 0.005 250);--bleu:oklch(41% 0.115 250);--rouge:oklch(50.5% 0.18 27);--acier:oklch(51.5% 0.15 40);--ocre:oklch(48.7% 0.105 75);--vert:oklch(47.5% 0.11 150);--elec:oklch(64% 0.13 75);--eau:oklch(56% 0.12 235);--etanch:oklch(56% 0.09 195);--evac:oklch(50% 0.04 80);--m-terre:oklch(94.5% 0.012 80);--m-terre-trait:oklch(72% 0.03 80);--m-gravier:oklch(95% 0.01 80);--m-gravier-trait:oklch(66% 0.028 80);--m-prop:oklch(91.5% 0.01 250);--m-prop-trait:oklch(64% 0.025 250);--m-ba:oklch(85% 0.018 250);--m-ba-trait:oklch(62% 0.035 250);--m-cale:oklch(38% 0.04 250);--creux:oklch(24% 0.04 250);--m-brique:oklch(89% 0.036 45);--m-brique-trait:oklch(66% 0.08 45);--m-platre:oklch(96% 0.004 250);--m-platre-trait:oklch(70% 0.01 250);--m-enduit:oklch(93% 0.008 250);--m-enduit-trait:oklch(72% 0.014 250);--m-carrelage:oklch(90% 0.01 250);--m-carrelage-trait:oklch(62% 0.02 250);--m-bois:oklch(89% 0.036 60);--m-bois-trait:oklch(66% 0.065 60);--m-isolant:oklch(94.5% 0.05 95);--m-isolant-trait:oklch(72% 0.09 95);--bleu-teinte:oklch(41% 0.115 250 / 0.12);--bleu-voile:oklch(41% 0.115 250 / 0.22);--bleu-survol:oklch(41% 0.115 250 / 0.92);--bleu-appui:oklch(41% 0.115 250 / 0.86);--rouge-teinte:oklch(50.5% 0.18 27 / 0.1);--rouge-voile:oklch(50.5% 0.18 27 / 0.22);--vert-teinte:oklch(47.5% 0.11 150 / 0.12);--ocre-teinte:oklch(48.7% 0.105 75 / 0.13);--gris-teinte:oklch(48.5% 0.03 250 / 0.13);--voile:oklch(30% 0.06 250 / 0.42);--ombre-1:oklch(30% 0.06 250 / 0.1);--ombre-3:oklch(30% 0.06 250 / 0.16)}
-@media (prefers-color-scheme:dark){:root:not([data-papier=calque]){color-scheme:dark;--page:oklch(23.5% 0.045 250);--surface:oklch(32.5% 0.088 250);--surface2:oklch(31.5% 0.052 250);--ligne:oklch(52% 0.078 250);--encre:oklch(97.2% 0.01 250);--encre2:oklch(86.5% 0.034 250);--gris:oklch(81.5% 0.04 250);--surBleu:oklch(32.5% 0.088 250);--bleu:oklch(92.5% 0.036 250);--rouge:oklch(76% 0.14 27);--acier:oklch(80% 0.11 40);--ocre:oklch(86% 0.11 75);--vert:oklch(87% 0.12 150);--elec:oklch(86% 0.12 75);--eau:oklch(85% 0.085 225);--etanch:oklch(86% 0.09 185);--evac:oklch(82% 0.06 80);--m-terre:oklch(29.2% 0.08 250);--m-terre-trait:oklch(54% 0.07 250);--m-gravier:oklch(31% 0.084 250);--m-gravier-trait:oklch(60% 0.065 250);--m-prop:oklch(39% 0.085 250);--m-prop-trait:oklch(60% 0.065 250);--m-ba:oklch(45.5% 0.085 250);--m-ba-trait:oklch(62% 0.06 250);--m-cale:oklch(86% 0.035 250);--creux:oklch(22% 0.068 250);--m-brique:oklch(37.5% 0.088 250);--m-brique-trait:oklch(56% 0.07 250);--m-platre:oklch(42% 0.085 250);--m-platre-trait:oklch(60% 0.065 250);--m-enduit:oklch(40% 0.086 250);--m-enduit-trait:oklch(60% 0.065 250);--m-carrelage:oklch(42% 0.085 250);--m-carrelage-trait:oklch(64% 0.06 250);--m-bois:oklch(40% 0.086 250);--m-bois-trait:oklch(60% 0.065 250);--m-isolant:oklch(36% 0.088 250);--m-isolant-trait:oklch(62% 0.06 250);--bleu-teinte:oklch(92.5% 0.036 250 / 0.12);--bleu-voile:oklch(92.5% 0.036 250 / 0.22);--bleu-survol:oklch(92.5% 0.036 250 / 0.92);--bleu-appui:oklch(92.5% 0.036 250 / 0.86);--rouge-teinte:oklch(76% 0.14 27 / 0.1);--rouge-voile:oklch(76% 0.14 27 / 0.22);--vert-teinte:oklch(87% 0.12 150 / 0.12);--ocre-teinte:oklch(86% 0.11 75 / 0.13);--gris-teinte:oklch(81.5% 0.04 250 / 0.13);--voile:oklch(17% 0.055 250 / 0.42);--ombre-1:oklch(17% 0.055 250 / 0.36);--ombre-3:oklch(17% 0.055 250 / 0.6)}}
-:root[data-papier=bleu]{color-scheme:dark;--page:oklch(23.5% 0.045 250);--surface:oklch(32.5% 0.088 250);--surface2:oklch(31.5% 0.052 250);--ligne:oklch(52% 0.078 250);--encre:oklch(97.2% 0.01 250);--encre2:oklch(86.5% 0.034 250);--gris:oklch(81.5% 0.04 250);--surBleu:oklch(32.5% 0.088 250);--bleu:oklch(92.5% 0.036 250);--rouge:oklch(76% 0.14 27);--acier:oklch(80% 0.11 40);--ocre:oklch(86% 0.11 75);--vert:oklch(87% 0.12 150);--elec:oklch(86% 0.12 75);--eau:oklch(85% 0.085 225);--etanch:oklch(86% 0.09 185);--evac:oklch(82% 0.06 80);--m-terre:oklch(29.2% 0.08 250);--m-terre-trait:oklch(54% 0.07 250);--m-gravier:oklch(31% 0.084 250);--m-gravier-trait:oklch(60% 0.065 250);--m-prop:oklch(39% 0.085 250);--m-prop-trait:oklch(60% 0.065 250);--m-ba:oklch(45.5% 0.085 250);--m-ba-trait:oklch(62% 0.06 250);--m-cale:oklch(86% 0.035 250);--creux:oklch(22% 0.068 250);--m-brique:oklch(37.5% 0.088 250);--m-brique-trait:oklch(56% 0.07 250);--m-platre:oklch(42% 0.085 250);--m-platre-trait:oklch(60% 0.065 250);--m-enduit:oklch(40% 0.086 250);--m-enduit-trait:oklch(60% 0.065 250);--m-carrelage:oklch(42% 0.085 250);--m-carrelage-trait:oklch(64% 0.06 250);--m-bois:oklch(40% 0.086 250);--m-bois-trait:oklch(60% 0.065 250);--m-isolant:oklch(36% 0.088 250);--m-isolant-trait:oklch(62% 0.06 250);--bleu-teinte:oklch(92.5% 0.036 250 / 0.12);--bleu-voile:oklch(92.5% 0.036 250 / 0.22);--bleu-survol:oklch(92.5% 0.036 250 / 0.92);--bleu-appui:oklch(92.5% 0.036 250 / 0.86);--rouge-teinte:oklch(76% 0.14 27 / 0.1);--rouge-voile:oklch(76% 0.14 27 / 0.22);--vert-teinte:oklch(87% 0.12 150 / 0.12);--ocre-teinte:oklch(86% 0.11 75 / 0.13);--gris-teinte:oklch(81.5% 0.04 250 / 0.13);--voile:oklch(17% 0.055 250 / 0.42);--ombre-1:oklch(17% 0.055 250 / 0.36);--ombre-3:oklch(17% 0.055 250 / 0.6)}
-html:root[data-soleil]{color-scheme:light;--page:oklch(99.5% 0.002 250);--surface:oklch(99.5% 0.002 250);--surface2:oklch(95% 0.006 250);--ligne:oklch(56% 0.02 250);--encre:oklch(15% 0.03 250);--encre2:oklch(33% 0.03 250);--gris:oklch(40% 0.02 250);--surBleu:oklch(99.6% 0.002 250);--bleu:oklch(36% 0.1 250);--rouge:oklch(42% 0.165 27);--acier:oklch(42% 0.125 40);--ocre:oklch(40% 0.085 75);--vert:oklch(39% 0.1 150);--elec:oklch(56% 0.12 75);--eau:oklch(47% 0.095 235);--etanch:oklch(47% 0.075 195);--evac:oklch(42% 0.04 80);--m-terre:oklch(93% 0.022 80);--m-terre-trait:oklch(58% 0.046 80);--m-gravier:oklch(88% 0.025 80);--m-gravier-trait:oklch(46% 0.04 80);--m-prop:oklch(90% 0.008 250);--m-prop-trait:oklch(48% 0.016 250);--m-ba:oklch(80% 0.016 250);--m-ba-trait:oklch(36% 0.024 250);--m-cale:oklch(30% 0.02 250);--creux:oklch(12% 0.024 250);--m-brique:oklch(83% 0.055 45);--m-brique-trait:oklch(47% 0.095 45);--m-platre:oklch(95% 0.004 250);--m-platre-trait:oklch(58% 0.012 250);--m-enduit:oklch(92% 0.008 250);--m-enduit-trait:oklch(54% 0.016 250);--m-carrelage:oklch(88% 0.012 250);--m-carrelage-trait:oklch(42% 0.022 250);--m-bois:oklch(84% 0.055 60);--m-bois-trait:oklch(47% 0.075 60);--m-isolant:oklch(92% 0.075 95);--m-isolant-trait:oklch(52% 0.095 95);--bleu-teinte:oklch(36% 0.1 250 / 0.12);--bleu-voile:oklch(36% 0.1 250 / 0.22);--bleu-survol:oklch(36% 0.1 250 / 0.92);--bleu-appui:oklch(36% 0.1 250 / 0.86);--rouge-teinte:oklch(42% 0.165 27 / 0.1);--rouge-voile:oklch(42% 0.165 27 / 0.22);--vert-teinte:oklch(39% 0.1 150 / 0.12);--ocre-teinte:oklch(40% 0.085 75 / 0.13);--gris-teinte:oklch(40% 0.02 250 / 0.13);--voile:oklch(25% 0.04 250 / 0.42);--ombre-1:oklch(25% 0.04 250 / 0.1);--ombre-3:oklch(25% 0.04 250 / 0.16)}
-.papier-clair{color-scheme:light;--page:oklch(95.7% 0.008 250);--surface:oklch(99.2% 0.003 250);--surface2:oklch(91.5% 0.014 250);--ligne:oklch(80% 0.024 250);--encre:oklch(24% 0.04 250);--encre2:oklch(43.5% 0.04 250);--gris:oklch(48.5% 0.03 250);--surBleu:oklch(98.5% 0.005 250);--bleu:oklch(41% 0.115 250);--rouge:oklch(50.5% 0.18 27);--acier:oklch(51.5% 0.15 40);--ocre:oklch(48.7% 0.105 75);--vert:oklch(47.5% 0.11 150);--elec:oklch(64% 0.13 75);--eau:oklch(56% 0.12 235);--etanch:oklch(56% 0.09 195);--evac:oklch(50% 0.04 80);--m-terre:oklch(94.5% 0.012 80);--m-terre-trait:oklch(72% 0.03 80);--m-gravier:oklch(95% 0.01 80);--m-gravier-trait:oklch(66% 0.028 80);--m-prop:oklch(91.5% 0.01 250);--m-prop-trait:oklch(64% 0.025 250);--m-ba:oklch(85% 0.018 250);--m-ba-trait:oklch(62% 0.035 250);--m-cale:oklch(38% 0.04 250);--creux:oklch(24% 0.04 250);--m-brique:oklch(89% 0.036 45);--m-brique-trait:oklch(66% 0.08 45);--m-platre:oklch(96% 0.004 250);--m-platre-trait:oklch(70% 0.01 250);--m-enduit:oklch(93% 0.008 250);--m-enduit-trait:oklch(72% 0.014 250);--m-carrelage:oklch(90% 0.01 250);--m-carrelage-trait:oklch(62% 0.02 250);--m-bois:oklch(89% 0.036 60);--m-bois-trait:oklch(66% 0.065 60);--m-isolant:oklch(94.5% 0.05 95);--m-isolant-trait:oklch(72% 0.09 95);--bleu-teinte:oklch(41% 0.115 250 / 0.12);--bleu-voile:oklch(41% 0.115 250 / 0.22);--bleu-survol:oklch(41% 0.115 250 / 0.92);--bleu-appui:oklch(41% 0.115 250 / 0.86);--rouge-teinte:oklch(50.5% 0.18 27 / 0.1);--rouge-voile:oklch(50.5% 0.18 27 / 0.22);--vert-teinte:oklch(47.5% 0.11 150 / 0.12);--ocre-teinte:oklch(48.7% 0.105 75 / 0.13);--gris-teinte:oklch(48.5% 0.03 250 / 0.13);--voile:oklch(30% 0.06 250 / 0.42);--ombre-1:oklch(30% 0.06 250 / 0.1);--ombre-3:oklch(30% 0.06 250 / 0.16);--page:oklch(1 0 0);--surface:oklch(1 0 0)}
-@media print{:root:root:root{color-scheme:light;--page:oklch(99.5% 0.002 250);--surface:oklch(99.5% 0.002 250);--surface2:oklch(95% 0.006 250);--ligne:oklch(56% 0.02 250);--encre:oklch(15% 0.03 250);--encre2:oklch(33% 0.03 250);--gris:oklch(40% 0.02 250);--surBleu:oklch(99.6% 0.002 250);--bleu:oklch(36% 0.1 250);--rouge:oklch(42% 0.165 27);--acier:oklch(42% 0.125 40);--ocre:oklch(40% 0.085 75);--vert:oklch(39% 0.1 150);--elec:oklch(56% 0.12 75);--eau:oklch(47% 0.095 235);--etanch:oklch(47% 0.075 195);--evac:oklch(42% 0.04 80);--m-terre:oklch(93% 0.022 80);--m-terre-trait:oklch(58% 0.046 80);--m-gravier:oklch(88% 0.025 80);--m-gravier-trait:oklch(46% 0.04 80);--m-prop:oklch(90% 0.008 250);--m-prop-trait:oklch(48% 0.016 250);--m-ba:oklch(80% 0.016 250);--m-ba-trait:oklch(36% 0.024 250);--m-cale:oklch(30% 0.02 250);--creux:oklch(12% 0.024 250);--m-brique:oklch(83% 0.055 45);--m-brique-trait:oklch(47% 0.095 45);--m-platre:oklch(95% 0.004 250);--m-platre-trait:oklch(58% 0.012 250);--m-enduit:oklch(92% 0.008 250);--m-enduit-trait:oklch(54% 0.016 250);--m-carrelage:oklch(88% 0.012 250);--m-carrelage-trait:oklch(42% 0.022 250);--m-bois:oklch(84% 0.055 60);--m-bois-trait:oklch(47% 0.075 60);--m-isolant:oklch(92% 0.075 95);--m-isolant-trait:oklch(52% 0.095 95);--bleu-teinte:oklch(36% 0.1 250 / 0.12);--bleu-voile:oklch(36% 0.1 250 / 0.22);--bleu-survol:oklch(36% 0.1 250 / 0.92);--bleu-appui:oklch(36% 0.1 250 / 0.86);--rouge-teinte:oklch(42% 0.165 27 / 0.1);--rouge-voile:oklch(42% 0.165 27 / 0.22);--vert-teinte:oklch(39% 0.1 150 / 0.12);--ocre-teinte:oklch(40% 0.085 75 / 0.13);--gris-teinte:oklch(40% 0.02 250 / 0.13);--voile:oklch(25% 0.04 250 / 0.42);--ombre-1:oklch(25% 0.04 250 / 0.1);--ombre-3:oklch(25% 0.04 250 / 0.16);--page:oklch(1 0 0);--surface:oklch(1 0 0)}}
+:root{color-scheme:light;--page:oklch(95.7% 0.008 250);--surface:oklch(99.2% 0.003 250);--surface2:oklch(91.5% 0.014 250);--ligne:oklch(80% 0.024 250);--encre:oklch(24% 0.04 250);--encre2:oklch(43.5% 0.04 250);--gris:oklch(48.5% 0.03 250);--surBleu:oklch(98.5% 0.005 250);--bleu:oklch(41% 0.115 250);--rouge:oklch(50.5% 0.18 27);--acier:oklch(51.5% 0.15 40);--ocre:oklch(48.7% 0.105 75);--vert:oklch(47.5% 0.11 150);--elec:oklch(64% 0.13 75);--eau:oklch(56% 0.12 235);--etanch:oklch(56% 0.09 195);--evac:oklch(50% 0.04 80);--m-terre:oklch(94.5% 0.012 80);--m-terre-trait:oklch(72% 0.03 80);--m-gravier:oklch(95% 0.01 80);--m-gravier-trait:oklch(66% 0.028 80);--m-prop:oklch(91.5% 0.01 250);--m-prop-trait:oklch(64% 0.025 250);--m-ba:oklch(85% 0.018 250);--m-ba-trait:oklch(62% 0.035 250);--m-cale:oklch(38% 0.04 250);--creux:oklch(24% 0.04 250);--m-brique:oklch(89% 0.036 45);--m-brique-trait:oklch(66% 0.08 45);--m-metal:oklch(80% 0.012 250);--m-platre:oklch(96% 0.004 250);--m-platre-trait:oklch(70% 0.01 250);--m-enduit:oklch(93% 0.008 250);--m-enduit-trait:oklch(72% 0.014 250);--m-carrelage:oklch(90% 0.01 250);--m-carrelage-trait:oklch(62% 0.02 250);--m-bois:oklch(89% 0.036 60);--m-bois-trait:oklch(66% 0.065 60);--m-isolant:oklch(94.5% 0.05 95);--m-isolant-trait:oklch(72% 0.09 95);--m-vegetal:oklch(86% 0.055 140);--bleu-teinte:oklch(41% 0.115 250 / 0.12);--bleu-voile:oklch(41% 0.115 250 / 0.22);--bleu-survol:oklch(41% 0.115 250 / 0.92);--bleu-appui:oklch(41% 0.115 250 / 0.86);--rouge-teinte:oklch(50.5% 0.18 27 / 0.1);--rouge-voile:oklch(50.5% 0.18 27 / 0.22);--vert-teinte:oklch(47.5% 0.11 150 / 0.12);--ocre-teinte:oklch(48.7% 0.105 75 / 0.13);--gris-teinte:oklch(48.5% 0.03 250 / 0.13);--voile:oklch(30% 0.06 250 / 0.42);--ombre-1:oklch(30% 0.06 250 / 0.1);--ton-1:oklch(30% 0.06 250 / 0.09);--ton-2:oklch(30% 0.06 250 / 0.2);--ton-3:oklch(30% 0.06 250 / 0.17);--ombre-3:oklch(30% 0.06 250 / 0.16)}
+@media (prefers-color-scheme:dark){:root:not([data-papier=calque]){color-scheme:dark;--page:oklch(23.5% 0.045 250);--surface:oklch(32.5% 0.088 250);--surface2:oklch(31.5% 0.052 250);--ligne:oklch(52% 0.078 250);--encre:oklch(97.2% 0.01 250);--encre2:oklch(86.5% 0.034 250);--gris:oklch(81.5% 0.04 250);--surBleu:oklch(32.5% 0.088 250);--bleu:oklch(92.5% 0.036 250);--rouge:oklch(76% 0.14 27);--acier:oklch(80% 0.11 40);--ocre:oklch(86% 0.11 75);--vert:oklch(87% 0.12 150);--elec:oklch(86% 0.12 75);--eau:oklch(85% 0.085 225);--etanch:oklch(86% 0.09 185);--evac:oklch(82% 0.06 80);--m-terre:oklch(29.2% 0.08 250);--m-terre-trait:oklch(54% 0.07 250);--m-gravier:oklch(31% 0.084 250);--m-gravier-trait:oklch(60% 0.065 250);--m-prop:oklch(39% 0.085 250);--m-prop-trait:oklch(60% 0.065 250);--m-ba:oklch(45.5% 0.085 250);--m-ba-trait:oklch(62% 0.06 250);--m-cale:oklch(86% 0.035 250);--creux:oklch(22% 0.068 250);--m-brique:oklch(36% 0.088 250);--m-brique-trait:oklch(56% 0.07 250);--m-metal:oklch(55% 0.06 250);--m-platre:oklch(42% 0.085 250);--m-platre-trait:oklch(60% 0.065 250);--m-enduit:oklch(50% 0.075 250);--m-enduit-trait:oklch(66% 0.06 250);--m-carrelage:oklch(42% 0.085 250);--m-carrelage-trait:oklch(64% 0.06 250);--m-bois:oklch(40% 0.086 250);--m-bois-trait:oklch(60% 0.065 250);--m-isolant:oklch(36% 0.088 250);--m-isolant-trait:oklch(62% 0.06 250);--m-vegetal:oklch(41% 0.086 250);--bleu-teinte:oklch(92.5% 0.036 250 / 0.12);--bleu-voile:oklch(92.5% 0.036 250 / 0.22);--bleu-survol:oklch(92.5% 0.036 250 / 0.92);--bleu-appui:oklch(92.5% 0.036 250 / 0.86);--rouge-teinte:oklch(76% 0.14 27 / 0.1);--rouge-voile:oklch(76% 0.14 27 / 0.22);--vert-teinte:oklch(87% 0.12 150 / 0.12);--ocre-teinte:oklch(86% 0.11 75 / 0.13);--gris-teinte:oklch(81.5% 0.04 250 / 0.13);--voile:oklch(17% 0.055 250 / 0.42);--ombre-1:oklch(17% 0.055 250 / 0.36);--ton-1:oklch(17% 0.055 250 / 0.2);--ton-2:oklch(17% 0.055 250 / 0.42);--ton-3:oklch(17% 0.055 250 / 0.34);--ombre-3:oklch(17% 0.055 250 / 0.6)}}
+:root[data-papier=bleu]{color-scheme:dark;--page:oklch(23.5% 0.045 250);--surface:oklch(32.5% 0.088 250);--surface2:oklch(31.5% 0.052 250);--ligne:oklch(52% 0.078 250);--encre:oklch(97.2% 0.01 250);--encre2:oklch(86.5% 0.034 250);--gris:oklch(81.5% 0.04 250);--surBleu:oklch(32.5% 0.088 250);--bleu:oklch(92.5% 0.036 250);--rouge:oklch(76% 0.14 27);--acier:oklch(80% 0.11 40);--ocre:oklch(86% 0.11 75);--vert:oklch(87% 0.12 150);--elec:oklch(86% 0.12 75);--eau:oklch(85% 0.085 225);--etanch:oklch(86% 0.09 185);--evac:oklch(82% 0.06 80);--m-terre:oklch(29.2% 0.08 250);--m-terre-trait:oklch(54% 0.07 250);--m-gravier:oklch(31% 0.084 250);--m-gravier-trait:oklch(60% 0.065 250);--m-prop:oklch(39% 0.085 250);--m-prop-trait:oklch(60% 0.065 250);--m-ba:oklch(45.5% 0.085 250);--m-ba-trait:oklch(62% 0.06 250);--m-cale:oklch(86% 0.035 250);--creux:oklch(22% 0.068 250);--m-brique:oklch(36% 0.088 250);--m-brique-trait:oklch(56% 0.07 250);--m-metal:oklch(55% 0.06 250);--m-platre:oklch(42% 0.085 250);--m-platre-trait:oklch(60% 0.065 250);--m-enduit:oklch(50% 0.075 250);--m-enduit-trait:oklch(66% 0.06 250);--m-carrelage:oklch(42% 0.085 250);--m-carrelage-trait:oklch(64% 0.06 250);--m-bois:oklch(40% 0.086 250);--m-bois-trait:oklch(60% 0.065 250);--m-isolant:oklch(36% 0.088 250);--m-isolant-trait:oklch(62% 0.06 250);--m-vegetal:oklch(41% 0.086 250);--bleu-teinte:oklch(92.5% 0.036 250 / 0.12);--bleu-voile:oklch(92.5% 0.036 250 / 0.22);--bleu-survol:oklch(92.5% 0.036 250 / 0.92);--bleu-appui:oklch(92.5% 0.036 250 / 0.86);--rouge-teinte:oklch(76% 0.14 27 / 0.1);--rouge-voile:oklch(76% 0.14 27 / 0.22);--vert-teinte:oklch(87% 0.12 150 / 0.12);--ocre-teinte:oklch(86% 0.11 75 / 0.13);--gris-teinte:oklch(81.5% 0.04 250 / 0.13);--voile:oklch(17% 0.055 250 / 0.42);--ombre-1:oklch(17% 0.055 250 / 0.36);--ton-1:oklch(17% 0.055 250 / 0.2);--ton-2:oklch(17% 0.055 250 / 0.42);--ton-3:oklch(17% 0.055 250 / 0.34);--ombre-3:oklch(17% 0.055 250 / 0.6)}
+html:root[data-soleil]{color-scheme:light;--page:oklch(99.5% 0.002 250);--surface:oklch(99.5% 0.002 250);--surface2:oklch(95% 0.006 250);--ligne:oklch(56% 0.02 250);--encre:oklch(15% 0.03 250);--encre2:oklch(33% 0.03 250);--gris:oklch(40% 0.02 250);--surBleu:oklch(99.6% 0.002 250);--bleu:oklch(36% 0.1 250);--rouge:oklch(42% 0.165 27);--acier:oklch(42% 0.125 40);--ocre:oklch(40% 0.085 75);--vert:oklch(39% 0.1 150);--elec:oklch(56% 0.12 75);--eau:oklch(47% 0.095 235);--etanch:oklch(47% 0.075 195);--evac:oklch(42% 0.04 80);--m-terre:oklch(93% 0.022 80);--m-terre-trait:oklch(58% 0.046 80);--m-gravier:oklch(88% 0.025 80);--m-gravier-trait:oklch(46% 0.04 80);--m-prop:oklch(90% 0.008 250);--m-prop-trait:oklch(48% 0.016 250);--m-ba:oklch(80% 0.016 250);--m-ba-trait:oklch(36% 0.024 250);--m-cale:oklch(30% 0.02 250);--creux:oklch(12% 0.024 250);--m-brique:oklch(83% 0.055 45);--m-brique-trait:oklch(47% 0.095 45);--m-metal:oklch(78% 0.012 250);--m-platre:oklch(95% 0.004 250);--m-platre-trait:oklch(58% 0.012 250);--m-enduit:oklch(92% 0.008 250);--m-enduit-trait:oklch(54% 0.016 250);--m-carrelage:oklch(88% 0.012 250);--m-carrelage-trait:oklch(42% 0.022 250);--m-bois:oklch(84% 0.055 60);--m-bois-trait:oklch(47% 0.075 60);--m-isolant:oklch(92% 0.075 95);--m-isolant-trait:oklch(52% 0.095 95);--m-vegetal:oklch(80% 0.08 140);--bleu-teinte:oklch(36% 0.1 250 / 0.12);--bleu-voile:oklch(36% 0.1 250 / 0.22);--bleu-survol:oklch(36% 0.1 250 / 0.92);--bleu-appui:oklch(36% 0.1 250 / 0.86);--rouge-teinte:oklch(42% 0.165 27 / 0.1);--rouge-voile:oklch(42% 0.165 27 / 0.22);--vert-teinte:oklch(39% 0.1 150 / 0.12);--ocre-teinte:oklch(40% 0.085 75 / 0.13);--gris-teinte:oklch(40% 0.02 250 / 0.13);--voile:oklch(25% 0.04 250 / 0.42);--ombre-1:oklch(25% 0.04 250 / 0.1);--ton-1:oklch(25% 0.04 250 / 0.05);--ton-2:oklch(25% 0.04 250 / 0.14);--ton-3:oklch(25% 0.04 250 / 0.1);--ombre-3:oklch(25% 0.04 250 / 0.16)}
+.papier-clair{color-scheme:light;--page:oklch(95.7% 0.008 250);--surface:oklch(99.2% 0.003 250);--surface2:oklch(91.5% 0.014 250);--ligne:oklch(80% 0.024 250);--encre:oklch(24% 0.04 250);--encre2:oklch(43.5% 0.04 250);--gris:oklch(48.5% 0.03 250);--surBleu:oklch(98.5% 0.005 250);--bleu:oklch(41% 0.115 250);--rouge:oklch(50.5% 0.18 27);--acier:oklch(51.5% 0.15 40);--ocre:oklch(48.7% 0.105 75);--vert:oklch(47.5% 0.11 150);--elec:oklch(64% 0.13 75);--eau:oklch(56% 0.12 235);--etanch:oklch(56% 0.09 195);--evac:oklch(50% 0.04 80);--m-terre:oklch(94.5% 0.012 80);--m-terre-trait:oklch(72% 0.03 80);--m-gravier:oklch(95% 0.01 80);--m-gravier-trait:oklch(66% 0.028 80);--m-prop:oklch(91.5% 0.01 250);--m-prop-trait:oklch(64% 0.025 250);--m-ba:oklch(85% 0.018 250);--m-ba-trait:oklch(62% 0.035 250);--m-cale:oklch(38% 0.04 250);--creux:oklch(24% 0.04 250);--m-brique:oklch(89% 0.036 45);--m-brique-trait:oklch(66% 0.08 45);--m-metal:oklch(80% 0.012 250);--m-platre:oklch(96% 0.004 250);--m-platre-trait:oklch(70% 0.01 250);--m-enduit:oklch(93% 0.008 250);--m-enduit-trait:oklch(72% 0.014 250);--m-carrelage:oklch(90% 0.01 250);--m-carrelage-trait:oklch(62% 0.02 250);--m-bois:oklch(89% 0.036 60);--m-bois-trait:oklch(66% 0.065 60);--m-isolant:oklch(94.5% 0.05 95);--m-isolant-trait:oklch(72% 0.09 95);--m-vegetal:oklch(86% 0.055 140);--bleu-teinte:oklch(41% 0.115 250 / 0.12);--bleu-voile:oklch(41% 0.115 250 / 0.22);--bleu-survol:oklch(41% 0.115 250 / 0.92);--bleu-appui:oklch(41% 0.115 250 / 0.86);--rouge-teinte:oklch(50.5% 0.18 27 / 0.1);--rouge-voile:oklch(50.5% 0.18 27 / 0.22);--vert-teinte:oklch(47.5% 0.11 150 / 0.12);--ocre-teinte:oklch(48.7% 0.105 75 / 0.13);--gris-teinte:oklch(48.5% 0.03 250 / 0.13);--voile:oklch(30% 0.06 250 / 0.42);--ombre-1:oklch(30% 0.06 250 / 0.1);--ton-1:oklch(30% 0.06 250 / 0.09);--ton-2:oklch(30% 0.06 250 / 0.2);--ton-3:oklch(30% 0.06 250 / 0.17);--ombre-3:oklch(30% 0.06 250 / 0.16);--page:oklch(1 0 0);--surface:oklch(1 0 0)}
+@media print{:root:root:root{color-scheme:light;--page:oklch(99.5% 0.002 250);--surface:oklch(99.5% 0.002 250);--surface2:oklch(95% 0.006 250);--ligne:oklch(56% 0.02 250);--encre:oklch(15% 0.03 250);--encre2:oklch(33% 0.03 250);--gris:oklch(40% 0.02 250);--surBleu:oklch(99.6% 0.002 250);--bleu:oklch(36% 0.1 250);--rouge:oklch(42% 0.165 27);--acier:oklch(42% 0.125 40);--ocre:oklch(40% 0.085 75);--vert:oklch(39% 0.1 150);--elec:oklch(56% 0.12 75);--eau:oklch(47% 0.095 235);--etanch:oklch(47% 0.075 195);--evac:oklch(42% 0.04 80);--m-terre:oklch(93% 0.022 80);--m-terre-trait:oklch(58% 0.046 80);--m-gravier:oklch(88% 0.025 80);--m-gravier-trait:oklch(46% 0.04 80);--m-prop:oklch(90% 0.008 250);--m-prop-trait:oklch(48% 0.016 250);--m-ba:oklch(80% 0.016 250);--m-ba-trait:oklch(36% 0.024 250);--m-cale:oklch(30% 0.02 250);--creux:oklch(12% 0.024 250);--m-brique:oklch(83% 0.055 45);--m-brique-trait:oklch(47% 0.095 45);--m-metal:oklch(78% 0.012 250);--m-platre:oklch(95% 0.004 250);--m-platre-trait:oklch(58% 0.012 250);--m-enduit:oklch(92% 0.008 250);--m-enduit-trait:oklch(54% 0.016 250);--m-carrelage:oklch(88% 0.012 250);--m-carrelage-trait:oklch(42% 0.022 250);--m-bois:oklch(84% 0.055 60);--m-bois-trait:oklch(47% 0.075 60);--m-isolant:oklch(92% 0.075 95);--m-isolant-trait:oklch(52% 0.095 95);--m-vegetal:oklch(80% 0.08 140);--bleu-teinte:oklch(36% 0.1 250 / 0.12);--bleu-voile:oklch(36% 0.1 250 / 0.22);--bleu-survol:oklch(36% 0.1 250 / 0.92);--bleu-appui:oklch(36% 0.1 250 / 0.86);--rouge-teinte:oklch(42% 0.165 27 / 0.1);--rouge-voile:oklch(42% 0.165 27 / 0.22);--vert-teinte:oklch(39% 0.1 150 / 0.12);--ocre-teinte:oklch(40% 0.085 75 / 0.13);--gris-teinte:oklch(40% 0.02 250 / 0.13);--voile:oklch(25% 0.04 250 / 0.42);--ombre-1:oklch(25% 0.04 250 / 0.1);--ton-1:oklch(25% 0.04 250 / 0.05);--ton-2:oklch(25% 0.04 250 / 0.14);--ton-3:oklch(25% 0.04 250 / 0.1);--ombre-3:oklch(25% 0.04 250 / 0.16);--page:oklch(1 0 0);--surface:oklch(1 0 0)}}
 /* Polices servies avec le guide (licence SIL OFL) : aucune requête vers un autre site */
 @font-face{font-family:"Archivo";src:url(polices/Archivo-latin.woff2) format("woff2");font-weight:500 800;font-stretch:100% 125%;font-display:swap;unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:"IBM Plex Sans";src:url(polices/PlexSans-greek.woff2) format("woff2");font-weight:400 600;font-display:swap;unicode-range:U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF}
@@ -78,13 +78,13 @@ button{white-space:nowrap;cursor:pointer;background:none}
    de --debord à gauche et à droite d'une ligne, de --autour autour d'un petit signe. Une case qui a ses propres bords n'en déborde pas. Rien ne bouge autour. */
 :root{--debord:8px;--autour:0px;--d-prise:0ms}
 :where(a[href]),:where(button),:where(summary){transition:var(--tr-teinte)}
-:where(a[href]),:where(button),:where(summary),:where(select),:where(label),:where(input),svg.dessin .cote,svg.dessin .appel{touch-action:manipulation} /* deux appuis rapides sont deux appuis, jamais un zoom ; sans balise viewport, l'appui n'attend plus */
+:where(a[href]),:where(button),:where(summary),:where(select),:where(label),:where(input),svg.dessin .cote,svg.dessin .appel,svg.dessin .nom{touch-action:manipulation} /* deux appuis rapides sont deux appuis, jamais un zoom ; sans balise viewport, l'appui n'attend plus */
 .icone,.btn,.saut,.maintenir,.agrandir,.carte,.tri-cases button,.tri-cases a,.vocab button,.segment button,.onglets a,.interrupteur,.haut .contexte,.reperes button,.doute,.pastille,.puce,.portee,a.code{--debord:0px}
 .doute,.pastille,.portee,a.code,.carte{--autour:6px}
 @media (hover:hover) and (pointer:fine){:is(a[href],button,summary):not([disabled],[aria-disabled="true"],[aria-pressed="true"]:not(.maintenir)):hover{--teinte:var(--teinte-survol,var(--bleu-teinte));background-color:var(--teinte);box-shadow:var(--marque,0 0 transparent),calc(-1 * var(--debord)) 0 0 var(--teinte),var(--debord) 0 0 var(--teinte),0 0 0 var(--autour) var(--teinte);transition-duration:0ms,0ms,0ms,var(--d-appui),var(--d-moyen)}
-  svg.dessin :is(.cote,.appel):hover .zone{fill:var(--bleu-teinte)}}
+  svg.dessin :is(.cote,.appel,.nom):hover .zone{fill:var(--bleu-teinte)}}
 :is(a[href],button,summary):not([disabled],[aria-disabled="true"],[aria-pressed="true"]:not(.maintenir)):active{--teinte:var(--teinte-appui,var(--bleu-voile));background-color:var(--teinte);box-shadow:var(--marque,0 0 transparent),calc(-1 * var(--debord)) 0 0 var(--teinte),var(--debord) 0 0 var(--teinte),0 0 0 var(--autour) var(--teinte);transition-duration:var(--d-prise),var(--d-prise),var(--d-prise),var(--d-appui),var(--d-moyen)}
-svg.dessin :is(.cote,.appel):active .zone{fill:var(--bleu-voile)}
+svg.dessin :is(.cote,.appel,.nom):active .zone{fill:var(--bleu-voile)}
 svg.dessin .appel:is(:hover,:active) .etiq{stroke:none} /* sur la teinte, le liseré de papier ferait une tache */
 @supports (-webkit-touch-callout:none){:is(a[href],button,summary):active{transition-delay:var(--d-doigt)}} /* iPhone : un défilement qui commence ne fait pas clignoter la ligne sous le pouce */
 /* « Aller au contenu » : première commande du clavier, elle se montre quand on l'atteint */
@@ -104,7 +104,7 @@ p{margin:0}
 .val{word-spacing:-.3em}
 .petit{font-family:var(--f-texte);font-stretch:100%;font-size:.9375rem;font-weight:400;line-height:1.45;color:var(--encre2)}
 .discret{font-size:.9375rem;line-height:1.45;color:var(--encre2)}
-.avis{max-width:62ch;margin-top:var(--section)}
+.avis{max-width:37.2em;margin-top:var(--section)}
 
 /* ---------- Barres : un papier plein, la page passe dessous sans se voir. Un filet dit où elle s'arrête ---------- */
 .haut{position:sticky;top:0;z-index:30;flex:none;height:calc(var(--haut) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) var(--fin-haut) 0 max(var(--bord),env(safe-area-inset-left,0px));
@@ -186,7 +186,7 @@ main:focus{outline:none}
 .section > h2 + .consigne,.section > h2 + .discret{margin-top:-10px}
 /* La tête : le titre, puis une phrase, puis de l'air */
 .tete{display:grid;gap:8px;margin:16px 0 20px}
-.tete > .note{position:relative;max-width:58ch;line-height:1.45}
+.tete > .note{position:relative;max-width:34.8em;line-height:1.45}
 .tete > .puces{margin-top:4px}
 
 /* Le pied de toute page : la remarque, puis une ligne. L'auteur y est nommé une fois */
@@ -263,11 +263,14 @@ figure.planche{margin:0}
 .planche,.feuille,.gp-fond,.gp-papier,.vignette{background:var(--surface)}
 .planche{position:relative;isolation:isolate}
 /* Un dessin haut laisse voir la suite */
-@media (max-width:639.9px){.fiche .feuillet > .zone-dessin{max-height:max(350px,calc(var(--L) * .92))}}
+@media (max-width:639.9px){.fiche .feuillet > .zone-dessin{max-height:max(350px,calc(var(--L) * .92))}.fiche .feuillet > .zone-dessin.du-modele{max-height:max(360px,var(--L),min(calc(var(--L) * 1.12),calc(var(--H) - 274px)))} :is(.segment.vues,.fj .segment) button{min-height:44px}} /* 274 : en-tête, choix des vues, réglette, onglets. Le dessin prend ce qui reste, sans chasser sa réglette de l'écran ni les points d'arrêt trop bas (gestes-v5, « Points d'arrêt juste sous le dessin ») */
+/* Les vues d'un même modèle : le choix est au-dessus, il ne bouge pas sous le doigt quand la hauteur du dessin change */
+.segment.vues{margin:0 var(--d) 4px var(--g)} .planche.feuillet:has(> .segment.vues){padding-top:8px}
+.fj .scene .planche > .zone-dessin.du-modele{max-height:260px}
 /* La feuille va d'un bord à l'autre de l'écran : sa clarté la sépare du texte, aucun trait */
 .planche.feuillet{margin-inline:calc(-1 * var(--g)) calc(-1 * var(--d))}
-.legende{display:flex;align-items:center;gap:8px;padding:2px calc(var(--d) - 12px) 6px var(--g);font-size:.9375rem;line-height:1.45;color:var(--encre2)}
-.legende .note{flex:1} .legende .note:last-child{padding:4px 12px 12px 0}
+.legende{display:flex;align-items:center;gap:8px;padding:0 calc(var(--d) - 12px) 4px var(--g);font-size:.9375rem;line-height:1.45;color:var(--encre2)}
+.legende .note{flex:1} .legende .note:last-child{padding:2px 12px 8px 0}
 .agrandir{flex:none;width:44px;min-height:44px;display:grid;place-items:center;border:0;border-radius:var(--coin);background:none;color:var(--encre)}
 .agrandir .ico{--i:20;transition:transform var(--d-appui) var(--sortie)}
 .agrandir:active .ico{transform:scale(1.18)}
@@ -275,9 +278,6 @@ figure.planche{margin:0}
 #zone-dessin{touch-action:pan-y;cursor:zoom-in}
 .planche svg.dessin{display:block;width:100%;height:auto;margin-inline:auto}
 .coupe .zone-dessin{cursor:pointer}
-.coupe svg .et{transition:opacity var(--d-moyen) ease}
-.coupe.focus svg .et{opacity:.26}
-.coupe.focus svg .et.vise{opacity:1}
 
 /* Lecteur : ce que l'on voit, lecture, agrandir ; dessous, une réglette simple entre ses deux flèches */
 .lecteur{display:grid;padding:8px 0 0}
@@ -340,7 +340,7 @@ figure.planche{margin:0}
 
 /* Atlas : la maison, puis ses ouvrages */
 .atlas-grille{display:grid;gap:var(--bloc) 48px}
-#coupe-atlas .zone-dessin{max-height:calc(280px * var(--taille))}
+#coupe-atlas .zone-dessin{max-height:calc(340px * var(--taille))}
 
 /* ---------- Fiche ---------- */
 .fiche{display:grid}
@@ -631,13 +631,14 @@ svg.dessin .plaque{fill:var(--surface);stroke:none}
 svg.dessin .cote:focus,svg.dessin .appel:focus{outline:none} /* le repère porte lui-même son anneau, voir plus bas */
 svg.dessin .cote:focus-visible .plaque{stroke:var(--bleu);stroke-width:calc(var(--k,1) * 3px)}
 svg.dessin .cote text{word-spacing:-.3em;font-family:var(--f-mono);font-feature-settings:"zero" 1;font-weight:500;fill:var(--encre)}
+svg.dessin .cote text.mots{font-family:var(--f-cond);word-spacing:0} /* « largeur du plan » : sans chiffre, la cote est un mot */
 svg.dessin .cote.st-P line,svg.dessin .cote.st-P path{stroke-dasharray:calc(var(--k,1) * 4px) calc(var(--k,1) * 3px)}
 svg.dessin .cote.st-U line,svg.dessin .cote.st-U path{stroke:var(--gris);stroke-dasharray:calc(var(--k,1) * 2px) calc(var(--k,1) * 3px)}
 svg.dessin .cote.st-U text{fill:var(--gris)}
 svg.dessin .cote,svg.dessin .appel{cursor:pointer}
 svg.dessin .zone{fill:transparent;stroke:none}
-svg.dessin .cote:focus-visible,svg.dessin .appel:focus-visible{outline:none}
-svg.dessin .cote:focus-visible .zone{fill:var(--bleu-teinte);stroke:var(--bleu);stroke-width:calc(var(--k,1) * 2px)}
+svg.dessin :is(.cote,.appel,.nom):focus-visible{outline:none}
+svg.dessin :is(.cote,.nom):focus-visible .zone{fill:var(--bleu-teinte);stroke:var(--bleu);stroke-width:calc(var(--k,1) * 2px)}
 /* Repères : une bulle de plan, son trait de rappel, son point. Choisie, elle s'inverse */
 svg.dessin .appel .rond{fill:var(--surface);stroke:var(--encre);stroke-width:calc(var(--k,1) * var(--t-second))}
 svg.dessin .appel .halo-pastille{fill:var(--bleu-teinte);opacity:0;transition:opacity var(--d-court) ease}
@@ -655,16 +656,43 @@ svg.dessin .faute-fil{stroke:var(--rouge);stroke-width:calc(var(--k,1) * var(--t
 svg.dessin .faute-txt{fill:var(--rouge);font-weight:600;text-anchor:middle}
 svg.dessin .etiq-dessin{fill:var(--encre)}
 svg.dessin .etiq-dessin.doute{fill:var(--gris)}
+svg.dessin .etiq-dessin.titre-mot{font-weight:600} /* il nomme un ouvrage entier parmi plusieurs */
 svg.dessin .fissure{fill:none;stroke:var(--rouge);stroke-width:calc(var(--k,1) * var(--t-coupe));stroke-linecap:round;stroke-linejoin:round}
 svg.dessin .fissure.plein{fill:var(--creux);stroke:var(--encre);stroke-width:calc(var(--k,1) * var(--t-hachure))}
-svg.dessin .etiq-dessin.grand{font-size:calc(var(--k,1) * 25px);font-weight:700;letter-spacing:0}
+svg.dessin .etiq-dessin.grand{font-size:calc(var(--k,1) * 25px);font-weight:600;letter-spacing:0} svg.dessin.modele .etiq-dessin.grand{font-size:calc(var(--k,1) * 24px)}
 svg.dessin .etiq-dessin.juste{fill:var(--vert)} svg.dessin .etiq-dessin.faux{fill:var(--rouge)}
+
+/* ---------- Dessins tirés du modèle ----------
+   Coupé : trait fort et hachure. Vu : trait fin et trois tons selon l'orientation. L'ombre portée est calculée, au soleil d'épure. */
+svg.modele .r{stroke:none}
+svg.modele .m-terre{fill:var(--m-terre)} svg.modele :is(.m-gravier,.m-pierre){fill:var(--m-gravier)} svg.modele .m-vegetal{fill:var(--m-vegetal)} svg.modele .m-beton-proprete{fill:var(--m-prop)}
+svg.modele :is(.m-beton-arme,.m-beton){fill:var(--m-ba)} svg.modele .m-cale{fill:var(--m-cale)} svg.modele .m-brique{fill:var(--m-brique)}
+svg.modele .m-platre{fill:var(--m-platre)} svg.modele :is(.m-enduit,.m-mortier){fill:var(--m-enduit)} svg.modele .m-carrelage{fill:var(--m-carrelage)}
+svg.modele .m-bois{fill:var(--m-bois)} svg.modele .m-isolant{fill:var(--m-isolant)} svg.modele .m-acier{fill:var(--acier)} svg.modele .creux{fill:var(--creux)} svg.modele .creux.coupe{fill:var(--surface)}
+svg.modele .m-papier{fill:var(--surface)} svg.modele :is(.m-etanch,.m-etanch-2){fill:var(--etanch)} svg.modele .m-souple{fill:var(--encre2)} svg.modele .m-metal{fill:var(--m-metal)} svg.modele .m-eau{fill:var(--eau);fill-opacity:.5} svg.modele .m-elec{fill:var(--elec)} svg.modele .m-evac{fill:var(--evac)}
+svg.modele .ton,svg.modele .motif,svg.modele .fantome{pointer-events:none}
+svg.modele .signe-acte{overflow:visible} svg.modele .signe-acte .tr{fill:none;stroke:var(--encre);stroke-width:calc(var(--k,1) * var(--t-vu));stroke-linejoin:round;stroke-linecap:round;pointer-events:none} svg.modele .signe-acte .fin{stroke-width:calc(var(--k,1) * var(--t-hachure))} svg.modele .signe-acte .sceau{stroke-width:calc(var(--k,1) * var(--t-second));pointer-events:none}
+svg.modele .t1{fill:var(--ton-1)} svg.modele .t2{fill:var(--ton-2)} svg.modele .t3{fill:var(--ton-3)}
+html[data-soleil] svg.modele .t3,.papier-clair svg.modele .t3{display:none} /* l'ombre portée n'informe pas : rien de trop au soleil ni sur le papier (voir @media print) */
+svg.modele .l{fill:none;stroke:var(--encre);stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+svg.modele .l-coupe{stroke-width:calc(var(--u) * var(--t-coupe))} svg.modele :is(.l-bord,.l-joint){stroke-width:calc(var(--u) * var(--t-vu))}
+svg.modele .l-arete{stroke-width:calc(var(--u) * var(--t-hachure));stroke-opacity:.8}
+svg.modele .nom{cursor:pointer} svg.modele .nom text{fill:var(--encre);font-size:calc(var(--k,1) * 13.5px)} svg.modele .nom:focus{outline:none}
+svg.modele .nom .fil{fill:none;stroke:var(--encre);stroke-width:calc(var(--k,1) * var(--t-hachure))} svg.modele .nom .fil-halo{fill:none;stroke:var(--surface);stroke-opacity:.7;stroke-width:calc(var(--k,1) * var(--t-sol))}
+svg.modele .nom .pied{fill:var(--encre)} svg.modele .nom :is(.fil,.fil-halo,.pied){pointer-events:none}
+svg.modele .echelle path{fill:none;stroke:var(--encre);stroke-width:calc(var(--k,1) * var(--t-vu))} svg.modele .echelle text{font-size:calc(var(--k,1) * 13px);fill:var(--encre2)}
+svg.modele .cote .att{stroke-width:calc(var(--k,1) * var(--t-hachure));stroke-dasharray:none!important}
+svg.modele .cote .tic{stroke-width:calc(var(--k,1) * var(--t-second));stroke-dasharray:none!important}
 
 /* Avancement d'un dessin : --t va de 0 à 1 pour l'étape en cours (planche.js). Opacité et stroke-dashoffset seulement ; à l'arrêt, plus rien de tout cela ne s'applique. */
 svg.dessin .attend{visibility:hidden}
 svg.dessin .cours.trait,svg.dessin .cours .trait{stroke-dasharray:1;stroke-dashoffset:calc(1 - min(1,var(--t) * 1.2))}
 svg.dessin .cours .fond,svg.dessin .cours .motif{opacity:clamp(0,(var(--t) - .3) * 1.5,1)}
-svg.dessin .cours:not(.trait):not(.couche):not(.et),svg.dessin .et.cours > :not(.trait):not(.couche){opacity:clamp(0,(var(--t) - .5) * 2.4,1)}
+svg.dessin:not(.modele) .cours:not(.trait):not(.couche):not(.et),svg.dessin:not(.modele) .et.cours > :not(.trait):not(.couche){opacity:clamp(0,(var(--t) - .5) * 2.4,1)}
+/* Dessin du modèle : le trait vient d'abord, puis la matière, puis les mots */
+svg.modele .cours{opacity:clamp(0,(var(--t) - .55) * 2.4,1)} svg.modele path.l.cours{opacity:clamp(0,var(--t) * 8,1);stroke-dasharray:var(--long);stroke-dashoffset:calc(var(--long) * (1 - min(1,var(--t) * 1.3)))} svg.modele .et.cours{opacity:clamp(0,(var(--t) - .2) * 1.5,1)} svg.modele .et.cours .motif{opacity:1}
+/* Une pièce choisie : le reste s'efface à demi */
+svg.modele :is(.r,.motif,.ton,.l,.nom){transition:opacity var(--d-moyen) ease} svg.modele .cours,svg.modele .et.cours *{transition:none} /* sous le doigt, aucun retard */ svg.modele.choisi :is(.r,.nom):not(.on){opacity:.32} svg.modele.choisi :is(.motif,.ton){opacity:.3} svg.modele.choisi .l{opacity:.5} svg.modele .nom.on text{font-weight:600}
 @media (prefers-reduced-motion:no-preference){html:not([data-calme]) svg.dessin .pulse{animation:pulse var(--d-pulse) var(--d-long) ease-in-out 1 both}}
 .papier-clair svg.dessin *{animation:none!important} /* la fiche A4 copie le dessin fini, jamais une image de l'animation */
 @keyframes pulse{0%{opacity:0}25%{opacity:1}50%{opacity:.25}75%,100%{opacity:1}}
@@ -743,7 +771,7 @@ html[data-calme]::view-transition-group(*),html[data-calme]::view-transition-old
   :root{--fin-haut:calc(max(32px,100% - var(--cadre) - 48px) - 12.3px)} /* l'en-tête finit où finit la page, même dans une très grande fenêtre */
   .bas{width:calc(96px * var(--ecran))} .haut,main,.pied{padding-left:calc(128px * var(--ecran))} .recherche{left:calc(128px * var(--ecran))} main,.pied{margin:0;max-width:calc(var(--cadre) + 80px);padding-right:32px} /* tout part du même bord, à côté du rail */
   .feuillet > .zone-dessin{max-height:max(300px,calc(var(--H) - 19rem))}
-  .fiche .col-dessin .feuillet > .zone-dessin{max-height:max(300px,calc(var(--H) - 21rem))}
+  .fiche .col-dessin .feuillet > .zone-dessin{max-height:max(300px,calc(var(--H) - 21rem))} .fiche .col-dessin .feuillet > .zone-dessin.du-modele{max-height:max(280px,calc(var(--H) - 25.5rem))}
   #coupe-atlas .zone-dessin{max-height:max(300px,calc(var(--H) - 14rem))}
   .tete{margin:28px 0 32px}
   h1{font-size:2rem}
@@ -787,7 +815,9 @@ html[data-calme]::view-transition-group(*),html[data-calme]::view-transition-old
   .fiche,.etape-grille,.accueil-grille,.atlas-grille{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
   .fiche .col-dessin{top:4px}
   .accueil-grille .col-coupe{top:4px}
-  .feuillet > .zone-dessin{max-height:max(200px,calc(var(--H) - 112px));overflow:hidden} .feuillet > .zone-dessin > svg.dessin{overflow:visible} /* le dessin est moins large que sa feuille : un nom peut finir dans la marge */
+  .planche.feuillet:has(> .segment.vues){display:flex;flex-direction:column;padding-top:0} .segment.vues{order:1;margin-block:8px} .segment.vues ~ .legende{order:2} /* le dessin et sa réglette d'abord, le choix de la vue dessous */
+  .feuillet > .zone-dessin,.fiche .feuillet > .zone-dessin.du-modele{max-height:max(200px,calc(var(--H) - 112px));overflow:hidden} .feuillet > .zone-dessin > svg.dessin{overflow:visible} /* le dessin est moins large que sa feuille : un nom peut finir dans la marge */
+  .essai-grille .feuillet > .zone-dessin{max-height:max(340px,calc(var(--H) - 24px));overflow:visible} /* sur la couverture, la feuille n'a qu'une demi-largeur : les noms passent dessus et dessous, il leur faut l'écran entier (l'en-tête défile), et la feuille grandit avec son dessin */
   .cartes{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
   .fj .scene{grid-template-columns:minmax(0,1fr)}
 }
@@ -801,7 +831,7 @@ html[data-soleil] :is(.segment,.onglets) .pilule::before{background:var(--bleu-v
 html[data-soleil] .tri.vues button[aria-pressed="true"]{background:var(--encre);color:var(--page)}
 
 /* ---------- Présentation : la couverture ----------
-   Toujours un tirage bleu, d'une seule encre. Tout son texte est dans index.html. La maison est posée sur le bord bas de la feuille ; le texte occupe le ciel et ne passe jamais sous le sol. */
+   Toujours un tirage bleu, d'une seule encre. Tout son texte est dans index.html. La maison du modèle est posée à droite du texte, ou dessous sur un téléphone, entière et sans un mot. */
 html[data-vue="accueil"]:not([data-soleil]){--page:var(--surface)}
 html[data-vue="accueil"] .bas,html[data-vue="accueil"] .haut > :not(.enseigne):not(.entrer),html[data-vue="accueil"] .squelette,html:not([data-vue="accueil"]) :is(.enseigne,.entrer,.presentation){display:none}
 html[data-vue="accueil"] main{max-width:none;padding:0}
@@ -816,12 +846,11 @@ html[data-vue="accueil"] .pied{max-width:var(--large);margin-inline:auto;padding
 .ouverture{position:relative;display:grid}
 .ouverture-texte{display:grid;gap:16px;justify-items:start;max-width:var(--texte);padding-block:28px 12px}
 .presentation h1{font-size:min(3rem,calc(var(--L) * .08 * var(--taille))); /* deux lignes sur tout téléphone, avec ou sans les vraies polices */ line-height:1.08}
-.chapeau{max-width:36ch;line-height:1.5}
+.chapeau{max-width:21.6em;line-height:1.5} /* en em, pas en ch : un ch change avec la police, et la ligne sautait à l'arrivée de la vraie */
 .presentation .lien{color:inherit}
 .ouverture-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:8px}
-.site{position:relative;width:100%;aspect-ratio:6/5;max-height:calc(var(--H) * .55)}
-#maison{position:absolute;inset:auto 0 0;width:100%;margin-inline:auto}
-#terrain{position:absolute;inset:auto 0 0}
+.site{position:relative;width:100%;aspect-ratio:.93;max-height:calc(var(--H) * .46);padding-inline:var(--g) var(--d)}
+#maison{width:100%;height:100%}
 .site svg.dessin{display:block;width:100%;height:100%}
 /* L'auteur, puis ce que contient le guide */
 .titre-bloc .bande{display:flex;flex-wrap:wrap;gap:4px 32px;padding-top:24px;color:var(--encre2);font-size:.9375rem}
@@ -832,7 +861,7 @@ html[data-vue="accueil"] .pied{max-width:var(--large);margin-inline:auto;padding
 .partie-tete h2{font-size:min(1.75rem,calc(var(--L) * .075));line-height:1.15}
 .partie-tete h2:focus{outline:none}
 .essai-grille{display:grid;gap:28px}
-.essai-grille .zone-dessin{width:100%;aspect-ratio:6/5;touch-action:pan-y}
+.essai-grille .zone-dessin{width:100%;aspect-ratio:3/2;display:grid;align-content:center;touch-action:pan-y}
 .essai-grille .lecteur:empty{min-height:102px}
 .presentation .planche.feuillet{background:var(--bleu-teinte)} .presentation .planche .zone-dessin{background:none} .presentation .planche .bulle{box-shadow:none}
 .geste{display:grid;grid-template-columns:var(--rond-etape) minmax(0,1fr);gap:2px 16px}
@@ -867,16 +896,16 @@ html[data-vue="accueil"] .pied{max-width:var(--large);margin-inline:auto;padding
   .espaces{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 48px}
 }
 @media (min-width:1024px),(min-width:640px) and (max-height:500px){
-  .presentation{--texte:clamp(400px,calc(var(--L) * .36),calc(500px * var(--ecran)));--maison:min(calc(min(var(--L),var(--large)) - 80px - var(--texte)),max(440px,calc((var(--H) - var(--haut) - 90px) * 1.2)))}
+  .presentation{--texte:clamp(400px,calc(var(--L) * .36),calc(500px * var(--ecran)));--maison:min(calc(min(var(--L),var(--large)) - 120px - var(--texte)),max(410px,calc((var(--H) - var(--haut) - 120px) * .93)))}
   .presentation h1{font-size:min(clamp(2.75rem,calc(var(--L) * .038),3.375rem),calc(var(--texte)/8.2))} /* la colonne porte toujours « dessiné étape » sur une ligne, texte à 130 % compris */
   .chapeau{font-size:1.25rem}
-  .ouverture{min-height:min(calc(var(--H) - var(--haut) - 65px),calc(var(--maison) * .8333 + 96px))}
+  .ouverture{min-height:calc(var(--maison) * 1.076 + 48px)}
   .ouverture > *{grid-area:1/1}
   .ouverture > .bande{position:relative;z-index:1;align-self:center;pointer-events:none}
-  .ouverture-texte{gap:20px;padding-block:40px calc(var(--maison) * .262 + 32px)}
+  .ouverture-texte{gap:20px;padding-block:40px}
   .ouverture-texte > *{pointer-events:auto}
-  .site{position:absolute;inset:0;width:auto;aspect-ratio:auto;max-height:none}
-  #maison{inset:auto calc(max(0px,(100% - var(--large))/2) + 40px) 0 auto;margin:0;width:var(--maison)}
+  .site{position:absolute;inset:0;width:auto;aspect-ratio:auto;max-height:none;padding:0}
+  #maison{position:absolute;inset:24px calc(max(0px,(100% - var(--large))/2) + 40px) 24px auto;width:var(--maison);height:auto}
   .partie{gap:40px;padding-top:120px}
   .essai-grille{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:32px 64px;grid-template-rows:auto auto auto 1fr}
   .essai-grille > *{grid-column:2}
@@ -885,23 +914,23 @@ html[data-vue="accueil"] .pied{max-width:var(--large);margin-inline:auto;padding
 }
 @media (min-width:1024px){.espaces{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 48px}}
 @media (min-width:640px) and (max-height:500px) and (max-width:1023.9px){
-  .presentation{--texte:calc(var(--L) * .42);--maison:calc(var(--L) - 40px - var(--texte))}
+  .presentation{--texte:calc(var(--L) * .46);--maison:min(calc(var(--L) - 64px - var(--texte)),max(230px,calc((var(--H) - var(--haut) - 24px) * .93)))}
   .presentation,html[data-vue="accueil"] .pied{--g:max(20px,env(safe-area-inset-left,0px));--d:max(20px,env(safe-area-inset-right,0px))}
   html[data-vue="accueil"] .haut{padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
   .presentation h1{font-size:1.75rem}
   .chapeau{font-size:1.0625rem}
   .ouverture{min-height:0}
   .ouverture > .bande{align-self:start}
-  .ouverture-texte{gap:10px;padding-block:16px calc(var(--maison) * .262 + 16px)}
-  #maison{right:var(--d)}
+  .ouverture{min-height:calc(var(--maison) * 1.076 + 16px)}
+  .ouverture-texte{gap:10px;padding-block:16px}
+  #maison{inset:8px var(--d) 8px auto}
   .partie{padding-top:56px}
   .essai-grille{column-gap:32px}
 }
 /* Petit portable : la maison et le nom de l'auteur tiennent dans le premier écran */
 @media (min-width:1024px) and (max-height:760px){
-  .presentation{--maison:max(440px,calc((var(--H) - var(--haut) - 90px) * 1.06))}
   .presentation h1{font-size:min(2.75rem,calc(var(--texte)/8.2))}
-  .ouverture-texte{gap:12px;padding-block:20px calc(var(--maison) * .262 + 20px)}
+  .ouverture-texte{gap:12px;padding-block:20px}
 }
 
 /* ---------- Couleurs imposées par le système (Windows, contraste élevé) ----------
@@ -935,7 +964,7 @@ html[data-vue="accueil"] .pied{max-width:var(--large);margin-inline:auto;padding
   main,.fiche,.col-texte{display:contents} .pied,html[data-vue="accueil"] .pied{padding-top:24px;break-before:avoid} /* le pied suit le dernier groupe : il ne part pas seul sur une feuille. Il faut pour cela qu'ils soient voisins, sans boîte entre eux */
   .pied-ligne > .pied-titre{display:block}
   .planche.feuillet{outline:1px solid var(--ligne)} /* sur du blanc, la feuille d'un dessin se dit d'un filet */
-  .zone-dessin{max-height:none!important} .legende,.fj .verdict,.reperes{padding-inline:12px}
+  svg.modele .t3{display:none} .zone-dessin{max-height:none!important} .legende,.fj .verdict,.reperes{padding-inline:12px}
   .stop{width:28px;height:28px;margin:0} .arret{grid-template-columns:32px minmax(0,1fr)} /* une case à cocher au crayon */
   :is(.volet,.pli) > h2 button{grid-template-columns:minmax(0,1fr) auto} /* la place du chevron part avec lui */
   .pli > .cartes[hidden]{display:grid!important} .pli > .mots[hidden]{display:block!important} /* replié à l'écran, ouvert sur le papier : une feuille ne se déplie pas */
@@ -943,6 +972,7 @@ html[data-vue="accueil"] .pied{max-width:var(--large);margin-inline:auto;padding
   .fj .scene{grid-template-columns:1fr 1fr;gap:12px} .fj .scene > *{grid-area:auto} .fj .scene .cache{visibility:visible} .fj .scene figure{display:grid;grid-template-rows:auto 1fr} .fj .verdict{align-items:start;padding-block:8px 12px} /* côte à côte, d'où que l'on imprime */
   body,.presentation,.liste,#liste-arrets [id^="volet-"],.ouverture,.partie,.partie-tete,.accueil-grille,.atlas-grille,.etape-grille,#liste-arrets,.mots,.col-coupe,.col-dessin,.section,.arrets,.regles,.groupe-fiche > .vers-fiche{display:block;min-height:0} /* une grille ne sait pas s'étirer d'une feuille à l'autre : ses blocs se chevaucheraient */
   .section{margin-top:28px} .section > * + *,.col-coupe > * + *,.arret + .arret,.regles li + li,.liste > li + li{margin-top:14px} .ouverture-texte{max-width:none;padding-block:0 24px}
-  .site{position:relative;inset:auto;width:100%;aspect-ratio:6/5;max-height:none} #maison{inset:0;width:100%!important;height:100%!important}
-  h1,h2,h3,.tete,.partie-tete,.groupe-fiche > .vers-fiche{break-after:avoid} li:not(.cartes > li),.carte,.feuillet,.fj,.pied,.site,.champs,.conflit,.fiche .section:is(:last-child,:has(+ #zone-a4)){break-inside:avoid} /* un nom ne quitte pas sa liste, une étape ne se coupe pas, « Faux ou juste » garde sa phrase */
+  .site{position:relative;inset:auto;width:70%;margin-inline:auto;aspect-ratio:.93;max-height:none} #maison{position:static;width:100%!important;height:100%!important}
+  .col-frise{columns:2;column-gap:28px;margin-top:20px} .col-frise > section{break-inside:avoid;margin-top:0;padding:0 0 14px} .col-frise .phase{margin-top:0} .ligne-etape{min-height:0;padding-block:5px} /* les dix-huit étapes sur deux colonnes : deux feuilles au lieu de trois */
+  h1,h2,h3,.tete,.partie-tete,.groupe-fiche > .vers-fiche{break-after:avoid} li:not(.cartes > li),.carte,.feuillet,.fj,.pied,.site,.champs,.conflit,.fiche .resume,.fiche .section:is(:last-child,:has(+ #zone-a4)){break-inside:avoid} /* un nom ne quitte pas sa liste, une étape ne se coupe pas, « Faux ou juste » garde sa phrase */
 }
